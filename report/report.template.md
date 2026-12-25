@@ -44,7 +44,9 @@ aligned with the prediction (grey: data; blue: 15-minute means).*
 
 N is the number of orbits from `pl_tranmid` to the first transit at or after 2030-01-01T00:00, and
 
-$$\sigma_T = \sqrt{\sigma_{T_0}^2 + (N\,\sigma_P)^2}$$
+```math
+\sigma_T = \sqrt{\sigma_{T_0}^2 + (N \sigma_P)^2}
+```
 
 An object is lost when sigma_T > duration / 2. **The covariance between T0 and P is ignored**, because
 the table does not publish it. The exact expression adds 2 N cov(T0, P). The term is positive when
