@@ -86,5 +86,13 @@
   "converged": true,
   "loss_ratio_new": 0.052837351256950216
  },
- "status": "recovered"
+ "status": "recovered",
+ "vetting": {
+  "missing_sectors": [],
+  "missing_transits": 0,
+  "n_windows": 7,
+  "even_depth": 1.012322848323568,
+  "odd_depth": 0.9677616304368504,
+  "odd_even_z": -0.974126922561921
+ }
 }

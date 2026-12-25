@@ -10,7 +10,7 @@ Corrected ephemerides are given only when `status` is `recovered`.
 | `toi`, `tid`, `ctoi_alias`, `tfopwg_disp` | TOI number, TIC number, alias and disposition (PC, APC, CP, KP) |
 | `action`, `observe_order` | What to do, and the order among the objects that need observations |
 | `status` | Outcome of the refit; see Section 5.3 of the report |
-| `flags` | `missing_transits`, `odd_even_depths`, `nonlinear_times`, `ttv` (archive flag), `published_conflict` |
+| `flags` | `missing_transits`, `odd_even_depths`, `nonlinear_times`, `large_period_shift` (over 8 catalogue errors), `ttv` (archive flag), `published_conflict` |
 | `loss_ratio` | sigma_T / (duration/2) on 2030-01-01 from the TOI table; lost above 1 |
 | `loss_ratio_new`, `loss_ratio_safe` | The same after the refit, and with errors 1.4 times larger |
 | `newly_rescued` | Safe with our ephemeris and without a usable published one |

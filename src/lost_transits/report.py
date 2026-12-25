@@ -62,6 +62,18 @@ def calibration_text(d, name):
             f"{p68['z_2030']:.2f}.")
 
 
+def against_literature(c):
+    """2030 predictions of the refit and of the literature, in combined errors."""
+    g = c[(c.status == "recovered") & (c.loss_ratio_new < 1) & (c.lit_loss_ratio < 1)]
+    d = g.t2030_bjd - g.lit_t2030_bjd
+    d = d - (d / g.new_period).round() * g.new_period
+    z = (d / np.hypot(g.sigma_t2030, g.lit_sigma_t_days)).abs()
+    return {"lit_n": len(z), "lit_out": int((z > 5).sum()),
+            "lit_rms": f"{np.sqrt((z[z <= 5] ** 2).mean()):.2f}",
+            "lit_p68": f"{np.percentile(z, 68.3):.2f}",
+            "lit_far": int((d.abs() > g.half_duration_days).sum())}
+
+
 def values():
     s = json.loads((R / "summary.json").read_text())
     man = json.loads(Path("data/manifest.json").read_text())
@@ -86,7 +98,9 @@ def values():
     clean = t[t.group == "clean"]
     zp68 = float(np.percentile(g.period_shift_sigma.abs(), 68.3))
     lost = clean[clean.loss_ratio > 1]
-    v = {
+    v = against_literature(c) | {
+        "observe_rec": int(((c.action == "observe") & (c.status == "recovered")).sum()),
+        "observe_sec": f"{g[g.action == 'observe'].n_sectors_available.median():.0f}",
         "miss": f"{(2 * norm.sf(1 / lost.loss_ratio)).sum():,.0f}",
         "lost_scaled": f"{(clean.loss_ratio * zp68 > 1).sum():,}", "zp68": f"{zp68:.2f}",
         "rescued": f"{c.newly_rescued.sum():,}",

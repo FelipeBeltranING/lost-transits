@@ -167,6 +167,9 @@ def catalog(out=FITS):
     ttv = c.lit_ttv.eq(True)
     published = literature.usable(c) & ~wrong
     clash = wrong | c.lit_conflict.eq(True)
+    # beyond the 8 sigma that the search was meant to cover: catalogue error or another signal
+    far = accepted & (c.period_shift_sigma.abs() > 8)
+    c["flags"] = c["flags"].where(~far, (c["flags"] + ";large_period_shift").str.strip(";"))
     distrust = accepted & (c["flags"] != "")
     for name, m in (("ttv", ttv), ("published_conflict", clash)):
         c["flags"] = c["flags"].where(~m, (c["flags"] + ";" + name).str.strip(";"))

@@ -118,13 +118,5 @@
   "converged": false,
   "loss_ratio_new": 0.12568338525098716
  },
- "status": "not_converged",
- "vetting": {
-  "missing_sectors": [],
-  "missing_transits": 0,
-  "n_windows": 6,
-  "even_depth": 0.9834068780989058,
-  "odd_depth": 0.9447703729376031,
-  "odd_even_z": -0.4685950761352823
- }
+ "status": "not_converged"
 }

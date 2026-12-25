@@ -9,7 +9,7 @@ candidates or planets (dispositions PC, APC, CP, KP) to 2030-01-01. Of the {clea
 data, **{lost_clean} ({lost_pct}%) will have a 1-sigma mid-transit uncertainty larger than half
 their transit duration**; {unusable} more cannot be evaluated and {suspect} have implausible inputs. We
 rank {ranked} of the lost objects by urgency, planet radius, stellar brightness and transit
-depth, and refit every TESS sector available for {processed} of them. The refit recovers
+depth, and refit all of them with every TESS sector available. The refit recovers
 {recovered} ephemerides. After widening the errors by 1.4 and removing doubtful cases, {use_new} of them are
 safe for 2030, and {rescued} of those had no usable published ephemeris. Adding {use_published} objects
 already solved in the literature, **{resolved} objects need a catalogue update and no telescope time**.
@@ -145,13 +145,18 @@ mostly caused by instrumental dips; the artefact checks above were added because
 {status_table}
 
 {fixed} of the {recovered} recovered objects fall below the loss threshold with the fitted errors and {fixed_safe} with
-errors 1.4 times larger. Most of the others have too short a baseline: TESS saw them in one sector or a
-few adjacent ones. {untested} accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
+errors 1.4 times larger. Most of the others have too short a baseline: the {observe_rec} accepted objects left in the
+"observe" group were seen in {observe_sec} sector(s) in the median. {untested} accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
 tested (`linearity_p` is empty). The median ratio sigma_T/(duration/2) goes
 from {med_before} to {med_after}. The new periods differ from the catalogue by {zp_med} catalogue sigma in the median and by
 more than 3 sigma in {zp3} of {recovered} cases; for a Gaussian one expects {zp3_exp}. The 68th percentile is
 {zp68} sigma. **Catalogue period errors are therefore somewhat too small, and the headline count is probably an underestimate**:
 if all TOI errors were {zp68} times larger, {lost_scaled} objects would be lost instead of {lost_clean}.
+
+**Comparison with the literature.** {lit_n} refitted objects also have a published ephemeris good enough for 2030. The two
+2030 predictions differ by {lit_rms} combined errors rms, leaving out {lit_out} objects beyond 5; the 68th percentile is {lit_p68}. In
+{lit_far} objects the difference exceeds half a transit; the catalogue flags those above 3 combined errors. This supports the factor of 1.4, although many
+published values include some of the same TESS data.
 
 | Action in `catalog.csv` | Objects |
 |---|---|

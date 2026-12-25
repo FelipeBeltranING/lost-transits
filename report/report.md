@@ -9,11 +9,11 @@ candidates or planets (dispositions PC, APC, CP, KP) to 2030-01-01. Of the 6,575
 data, **1,331 (20.2%) will have a 1-sigma mid-transit uncertainty larger than half
 their transit duration**; 111 more cannot be evaluated and 35 have implausible inputs. We
 rank 1,242 of the lost objects by urgency, planet radius, stellar brightness and transit
-depth, and refit every TESS sector available for 473 of them. The refit recovers
-380 ephemerides. After widening the errors by 1.4 and removing doubtful cases, 303 of them are
-safe for 2030, and 258 of those had no usable published ephemeris. Adding 172 objects
-already solved in the literature, **475 objects need a catalogue update and no telescope time**.
-88 still need new observations, and 67 have no clean linear signal in the TESS data, or known timing variations,
+depth, and refit all of them with every TESS sector available. The refit recovers
+1,070 ephemerides. After widening the errors by 1.4 and removing doubtful cases, 847 of them are
+safe for 2030, and 684 of those had no usable published ephemeris. Adding 54 objects
+already solved in the literature, **901 objects need a catalogue update and no telescope time**.
+175 still need new observations, and 166 have no clean linear signal in the TESS data, or known timing variations,
 and should be examined by hand first. Neither the loss criterion nor the propagation is new (Sec. 7).
 
 ## 1. Data
@@ -156,39 +156,43 @@ mostly caused by instrumental dips; the artefact checks above were added because
 
 | Outcome | Objects | Meaning |
 |---|---|---|
-| not processed | 769 | not fitted |
-| recovered | 380 | accepted ephemeris |
-| ambiguous period | 40 | transits found, but several periods fit equally well |
-| not recovered | 25 | no signal above the threshold at the catalogue phase and period |
-| not converged | 9 | chains did not converge; no ephemeris is given |
-| phase conflict | 7 | a stronger signal exists at another phase |
-| inconsistent signal | 7 | depths differ between transits, or one transit carries the signal |
-| weak fit | 5 | signal below the threshold once the full model is fitted |
+| recovered | 1070 | accepted ephemeris |
+| ambiguous period | 60 | transits found, but several periods fit equally well |
+| not recovered | 55 | no signal above the threshold at the catalogue phase and period |
+| inconsistent signal | 26 | depths differ between transits, or one transit carries the signal |
+| phase conflict | 14 | a stronger signal exists at another phase |
+| not converged | 11 | chains did not converge; no ephemeris is given |
+| weak fit | 6 | signal below the threshold once the full model is fitted |
 
-323 of the 380 recovered objects fall below the loss threshold with the fitted errors and 320 with
-errors 1.4 times larger. Most of the others have too short a baseline: TESS saw them in one sector or a
-few adjacent ones. 157 accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
+909 of the 1,070 recovered objects fall below the loss threshold with the fitted errors and 901 with
+errors 1.4 times larger. Most of the others have too short a baseline: the 120 accepted objects left in the
+"observe" group were seen in 1 sector(s) in the median. 363 accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
 tested (`linearity_p` is empty). The median ratio sigma_T/(duration/2) goes
-from 13.3 to 0.11. The new periods differ from the catalogue by 0.70 catalogue sigma in the median and by
-more than 3 sigma in 23 of 380 cases; for a Gaussian one expects 1. The 68th percentile is
-1.15 sigma. **Catalogue period errors are therefore somewhat too small, and the headline count is probably an underestimate**:
-if all TOI errors were 1.15 times larger, 1,396 objects would be lost instead of 1,331.
+from 5.6 to 0.08. The new periods differ from the catalogue by 0.75 catalogue sigma in the median and by
+more than 3 sigma in 47 of 1,070 cases; for a Gaussian one expects 3. The 68th percentile is
+1.17 sigma. **Catalogue period errors are therefore somewhat too small, and the headline count is probably an underestimate**:
+if all TOI errors were 1.17 times larger, 1,402 objects would be lost instead of 1,331.
+
+**Comparison with the literature.** 198 refitted objects also have a published ephemeris good enough for 2030. The two
+2030 predictions differ by 1.35 combined errors rms, leaving out 7 objects beyond 5; the 68th percentile is 1.22. In
+8 objects the difference exceeds half a transit; the catalogue flags those above 3 combined errors. This supports the factor of 1.4, although many
+published values include some of the same TESS data.
 
 | Action in `catalog.csv` | Objects |
 |---|---|
-| `not_processed` | 612 |
-| `use_new_ephemeris` | 303 |
-| `use_published_ephemeris` | 172 |
-| `observe` | 88 |
-| `review_first` | 67 |
+| `use_new_ephemeris` | 847 |
+| `observe` | 175 |
+| `review_first` | 166 |
+| `use_published_ephemeris` | 54 |
 
 | Flag | Objects |
 |---|---|
+| `nonlinear_times` | 37 |
 | `published_conflict` | 28 |
 | `ttv` | 16 |
-| `nonlinear_times` | 11 |
-| `odd_even_depths` | 4 |
-| `missing_transits` | 1 |
+| `missing_transits` | 11 |
+| `odd_even_depths` | 10 |
+| `large_period_shift` | 3 |
 
 ![Before and after](../figures/before_after.png)
 
@@ -226,7 +230,6 @@ sectors where the phase is well known, and none shows more than 2.
 | Rank | TOI | Type | Sectors | Search S/N | Outcome | Flags |
 |---|---|---|---|---|---|---|
 | 1 | 2023.01 | APC | 5 | 6.4 | not recovered |  |
-| 5 | 6678.01 | PC | 2 | 11.7 | not converged |  |
 | 9 | 1783.01 | PC | 40 | 3.5 | not recovered |  |
 | 16 | 6044.01 | PC | 43 | 4.1 | not recovered |  |
 | 20 | 5166.01 | PC | 4 | 6.8 | not recovered |  |
@@ -237,6 +240,7 @@ sectors where the phase is well known, and none shows more than 2.
 | 51 | 6685.01 | PC | 3 | 10.4 | recovered | missing_transits, nonlinear_times |
 | 53 | 2474.01 | PC | 2 | 5.5 | not recovered |  |
 | 64 | 261.02 | CP | 3 | 9.9 | phase conflict |  |
+| 65 | 1631.01 | APC | 6 | 5.7 | not recovered |  |
 
 ## 7. Related work, and what is not new
 
