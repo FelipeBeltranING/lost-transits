@@ -1,0 +1,18 @@
+{
+  "toi": {
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+    "query": "select * from toi",
+    "bytes": 5061859,
+    "rows": 8183,
+    "downloaded_utc": "2026-12-25T07:10:00+00:00",
+    "sha256": "2c820c473f97d418ab938e7dd55a2e69dfb1ec2b42bad1ff1026933369c44b60"
+  },
+  "ps": {
+    "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync",
+    "query": "select pl_name,tic_id,hostname,default_flag,pl_refname,pl_orbper,pl_orbpererr1,pl_orbpererr2,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tsystemref,pl_trandur,pl_trandep,pl_rade,ttv_flag,tran_flag,sy_tmag,rowupdate from ps where tran_flag=1",
+    "bytes": 11381633,
+    "rows": 36536,
+    "downloaded_utc": "2026-12-25T07:10:05+00:00",
+    "sha256": "8a010a6bab69fd60c8b665428826a54572cb66509ffdfa5ef677c31abd69a13b"
+  }
+}

@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lost-transits"
+version = "0.1.0"
+description = "Which TESS planet candidates will have lost their transit ephemeris by 2030, and which should be re-observed first?"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "FelipeBeltranING" }]
+dependencies = [
+  "numpy>=1.26", "pandas>=2.1,<3", "scipy>=1.11", "matplotlib>=3.8", "requests>=2.31",
+  "astropy>=6", "astroquery>=0.4.7", "lightkurve>=2.4", "batman-package>=2.4.9",
+  "emcee>=3.1", "setuptools",  # batman imports distutils, gone from Python 3.12
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+lost-transits = "lost_transits.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: end-to-end fits on synthetic light curves"]
+
+[tool.ruff]
+line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "NPY"]

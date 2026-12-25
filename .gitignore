@@ -1,0 +1,13 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+build/
+dist/
+# Raw and extracted data are re-downloadable; manifests with dates and hashes are tracked.
+data/raw/
+data/lc/
+data/mast_cache/
+results/chains/
+*.log

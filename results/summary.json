@@ -1,0 +1,129 @@
+{
+  "included": 6721,
+  "groups": {
+    "clean": 6575,
+    "unusable": 111,
+    "suspect": 35
+  },
+  "lost_clean": 1331,
+  "lost_suspect": 5,
+  "phase_unconstrained_clean": 81,
+  "by_disposition_clean": {
+    "APC": {
+      "lost": 142,
+      "total": 488
+    },
+    "CP": {
+      "lost": 135,
+      "total": 808
+    },
+    "KP": {
+      "lost": 137,
+      "total": 599
+    },
+    "PC": {
+      "lost": 917,
+      "total": 4680
+    }
+  },
+  "unusable_reasons": {
+    "period_missing": 94,
+    "period_err_missing": 12,
+    "duration_missing": 4,
+    "t0_err_missing": 3,
+    "period_err_zero": 1
+  },
+  "suspect_reasons": {
+    "duration_err_exceeds_value": 20,
+    "duration_err_missing": 14,
+    "t0_err_exceeds_duration": 4,
+    "duration_too_long_for_period": 1,
+    "t0_outside_tess_mission": 1
+  },
+  "ranked": 1242,
+  "unranked": 89,
+  "unranked_reasons": {
+    "radius_missing": 84,
+    "radius_implausible": 5
+  },
+  "literature": {
+    "lost_with_published_ephemeris": 290,
+    "of_which_not_lost_when_published_used": 255
+  },
+  "sensitivity": {
+    "named": {
+      "urgency x0.5": {
+        "spearman": 0.932383622538736,
+        "top_overlap": 0.79
+      },
+      "urgency x1.5": {
+        "spearman": 0.98437568017642,
+        "top_overlap": 0.84
+      },
+      "without urgency": {
+        "spearman": 0.41163712200718106,
+        "top_overlap": 0.46
+      },
+      "radius x0.5": {
+        "spearman": 0.9557551153807825,
+        "top_overlap": 0.74
+      },
+      "radius x1.5": {
+        "spearman": 0.9746313541670123,
+        "top_overlap": 0.85
+      },
+      "without radius": {
+        "spearman": 0.820115430686355,
+        "top_overlap": 0.33
+      },
+      "brightness x0.5": {
+        "spearman": 0.9878809074075662,
+        "top_overlap": 0.82
+      },
+      "brightness x1.5": {
+        "spearman": 0.9889730918371813,
+        "top_overlap": 0.88
+      },
+      "without brightness": {
+        "spearman": 0.9511573726323227,
+        "top_overlap": 0.68
+      },
+      "depth x0.5": {
+        "spearman": 0.9905617459417405,
+        "top_overlap": 0.9
+      },
+      "depth x1.5": {
+        "spearman": 0.9882944859884674,
+        "top_overlap": 0.85
+      },
+      "without depth": {
+        "spearman": 0.9671185924523505,
+        "top_overlap": 0.82
+      },
+      "equal weights": {
+        "spearman": 0.9661941318942994,
+        "top_overlap": 0.85
+      },
+      "large planets preferred": {
+        "spearman": 0.37131529701462407,
+        "top_overlap": 0.02
+      }
+    },
+    "random": {
+      "n": 5000,
+      "top": 100,
+      "concentration": 20.0,
+      "weight_sd": {
+        "urgency": 0.109,
+        "radius": 0.095,
+        "brightness": 0.087,
+        "depth": 0.078
+      },
+      "overlap_p5_p50_p95": [
+        0.42950000000000016,
+        0.79,
+        0.92
+      ]
+    }
+  }
+}

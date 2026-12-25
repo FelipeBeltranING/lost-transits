@@ -1,0 +1,51 @@
+"""Download catalogue tables and record when, from where and what was obtained."""
+
+import datetime as dt
+import hashlib
+import json
+from pathlib import Path
+
+import requests
+
+TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+QUERIES = {
+    "toi": "select * from toi",
+    "ps": (
+        "select pl_name,tic_id,hostname,default_flag,pl_refname,pl_orbper,pl_orbpererr1,"
+        "pl_orbpererr2,pl_tranmid,pl_tranmiderr1,pl_tranmiderr2,pl_tsystemref,"
+        "pl_trandur,pl_trandep,pl_rade,ttv_flag,tran_flag,sy_tmag,rowupdate "
+        "from ps where tran_flag=1"
+    ),
+}
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def record(name, path, query, manifest, when=None):
+    """Add one entry (UTC date, query, hash, size) to the JSON manifest."""
+    manifest = Path(manifest)
+    data = json.loads(manifest.read_text()) if manifest.exists() else {}
+    path = Path(path)
+    with path.open(encoding="utf-8") as fh:
+        rows = sum(1 for _ in fh) - 1
+    data[name] = {
+        "url": TAP, "query": query, "bytes": path.stat().st_size, "rows": rows,
+        "downloaded_utc": when or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "sha256": sha256(path),
+    }
+    manifest.write_text(json.dumps(data, indent=2) + "\n")
+    return data[name]
+
+
+def fetch(name, raw_dir="data/raw", manifest="data/manifest.json"):
+    raw = Path(raw_dir)
+    raw.mkdir(parents=True, exist_ok=True)
+    resp = requests.get(TAP, params={"query": QUERIES[name], "format": "csv"}, timeout=600)
+    resp.raise_for_status()
+    if not resp.text.lstrip('"').startswith(("tid", "pl_name")):
+        raise RuntimeError(f"unexpected reply from the archive: {resp.text[:200]!r}")
+    path = raw / f"{name}.csv"
+    path.write_bytes(resp.content)
+    return record(name, path, QUERIES[name], manifest)
