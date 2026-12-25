@@ -64,7 +64,11 @@
   "depth_chi2": 3.984360885054398,
   "depth_dof": 5,
   "depth_p": 0.5516698008391108,
-  "linearity": null,
+  "linearity": {
+   "chi2": 0.02629528200335327,
+   "dof": 1,
+   "p": 0.8711812752106337
+  },
   "sector_oc": [
    {
     "sector": 16,
@@ -109,5 +113,13 @@
   "converged": true,
   "loss_ratio_new": 0.20455064909533632
  },
- "status": "recovered"
+ "status": "recovered",
+ "vetting": {
+  "missing_sectors": [],
+  "missing_transits": 0,
+  "n_windows": 6,
+  "even_depth": 0.9422619122802284,
+  "odd_depth": 1.1413967654156012,
+  "odd_even_z": 0.9066697954645337
+ }
 }

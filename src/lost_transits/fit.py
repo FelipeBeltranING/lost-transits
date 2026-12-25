@@ -358,7 +358,7 @@ def error_inflation(lin):
     return float(np.sqrt(lin["chi2"] / lin["dof"])) if lin and lin["p"] < 0.01 else 1.0
 
 
-def run(data, seed, dur, depth, others=(), rng=None, screen=None):
+def run(data, seed, dur, depth, others=(), rng=None, screen=None, max_steps=12000):
     """Fit one planet. Returns (summary dict, posterior samples, fit object, best point).
 
     screen: optional function of the diagnostics known before sampling; when it returns False
@@ -379,7 +379,7 @@ def run(data, seed, dur, depth, others=(), rng=None, screen=None):
               "n_windows": fit.n_windows, "n_windows_rejected": len(skip), **fit.consistency(p)}
     if screen is not None and not screen(checks):
         return {**checks, "sampled": False, "converged": False}, None, fit, p
-    x, info = fit.sample(p, rng)
+    x, info = fit.sample(p, rng, max_steps=max_steps)
     med, sd = np.median(x, axis=0), x.std(axis=0, ddof=1)
     c = fit.chi2_groups(p)[0]
     dof = fit.n_points - 2 * fit.n_windows - 7

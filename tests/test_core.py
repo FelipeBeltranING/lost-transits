@@ -91,7 +91,7 @@ def test_scores_are_bounded_and_weights_normalised():
 
 
 def test_literature_match_needs_same_star_and_period(tmp_path):
-    base = dict(pl_name="x b", tic_id="TIC 1", pl_orbper=10.0, pl_orbpererr1=1e-6,
+    base = dict(pl_name="x b", tic_id="TIC 1", pl_refname="A", ttv_flag=0, pl_orbper=10.0, pl_orbpererr1=1e-6,
                 pl_orbpererr2=-1e-6, pl_tranmid=2458500.0, pl_tranmiderr1=1e-4,
                 pl_tranmiderr2=-1e-4)
     pd.DataFrame([base, {**base, "pl_name": "x c", "pl_orbper": 20.0}]).to_csv(
@@ -99,3 +99,47 @@ def test_literature_match_needs_same_star_and_period(tmp_path):
     t = literature.crossmatch(run(row(), row(tid=2)), tmp_path / "ps.csv")
     assert t.lit_name.iloc[0] == "x b" and t.lit_loss_ratio.iloc[0] < 1
     assert pd.isna(t.lit_name.iloc[1])
+
+
+def test_timing_convergence_is_judged_on_timing():
+    from lost_transits.process import timing_converged
+    r = {"steps": 12000, "tau_timing": 120, "ess_timing": 2500, "rhat_timing": 1.001,
+         "rhat_max": 1.03, "acceptance": 0.3}
+    assert timing_converged(r)
+    assert not timing_converged({**r, "rhat_timing": 1.05})
+    assert not timing_converged({**r, "tau_timing": 700})
+
+
+def test_vetting_flags():
+    from lost_transits import vet
+    good = {"missing_sectors": [], "missing_transits": 0, "n_windows": 20, "odd_even_z": 1.0,
+            "even_depth": 1.0, "odd_depth": 1.05}
+    fit_ok = {"linearity": {"p": 0.4}}
+    assert vet.flags(fit_ok, good) == []
+    assert vet.flags(fit_ok, {**good, "missing_transits": 2}) == ["missing_transits"]
+    assert vet.flags(fit_ok, {**good, "odd_even_z": -8.0, "odd_depth": 0.6}) == ["odd_even_depths"]
+    # significant but tiny depth differences are not binaries
+    assert vet.flags(fit_ok, {**good, "odd_even_z": 8.0}) == []
+    assert vet.flags({"linearity": {"p": 1e-6}}, good) == ["nonlinear_times"]
+
+
+def test_published_values_that_disagree_are_flagged(tmp_path):
+    import pandas as pd
+
+    from lost_transits import literature
+    base = {"pl_name": "X b", "tic_id": "TIC 1", "pl_refname": "<a>Someone 2024</a>",
+            "pl_orbper": 10.0, "pl_orbpererr1": 1e-5, "pl_orbpererr2": -1e-5,
+            "pl_tranmid": 2459000.0, "pl_tranmiderr1": 1e-3, "pl_tranmiderr2": -1e-3,
+            "ttv_flag": 0}
+    toi = pd.DataFrame([{"tid": 1, "pl_orbper": 10.0, "pl_tranmid": 2458500.0, "sig_t0": 2e-3,
+                         "half_duration_days": 0.05}])
+
+    def run(rows):
+        f = tmp_path / "ps.csv"
+        pd.DataFrame(rows).to_csv(f, index=False)
+        return literature.crossmatch(toi, f)
+    one = run([base])
+    assert literature.usable(one).all() and one.lit_reference[0] == "Someone 2024"
+    assert run([base, {**base, "pl_tranmid": 2459000.4}]).lit_conflict[0]
+    assert run([{**base, "pl_tranmid": 2459001.4}]).lit_conflict[0]  # misses the TOI epoch
+    assert run([{**base, "pl_refname": "ExoFOP"}]).lit_loss_ratio.isna().all()

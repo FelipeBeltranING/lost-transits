@@ -47,8 +47,11 @@
     "radius_implausible": 5
   },
   "literature": {
-    "lost_with_published_ephemeris": 290,
-    "of_which_not_lost_when_published_used": 255
+    "lost_with_published_ephemeris": 282,
+    "of_which_not_lost_when_published_used": 254,
+    "of_which_uncontested_and_without_ttv": 218,
+    "published_values_in_conflict": 26,
+    "ttv_flag": 16
   },
   "sensitivity": {
     "named": {

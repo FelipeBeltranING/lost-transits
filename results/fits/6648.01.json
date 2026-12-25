@@ -1,0 +1,102 @@
+{
+ "toi": "6648.01",
+ "tid": 440150441,
+ "seed": {
+  "t0": 2879.9452519998886,
+  "period": 20.86399,
+  "sig_t0": 0.006725,
+  "sig_p": 0.0052691
+ },
+ "sectors": {
+  "17": [
+   "SPOC",
+   120
+  ],
+  "57": [
+   "TESS-SPOC",
+   200
+  ],
+  "84": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 20.862346037801995,
+  "t0": 2879.9452519998886,
+  "snr": 19.088344521021586,
+  "snr_any_phase": 19.088344521021586,
+  "snr_second_period": 13.154648232345895,
+  "delta_chi2_second": 191.32012643645382,
+  "at_grid_edge": false,
+  "n_periods": 155,
+  "period_half_range": 0.0421528,
+  "second_period": 20.882073584178084
+ },
+ "snr_inverted": 4.679136028049343,
+ "fit": {
+  "period": 20.862555471539373,
+  "period_err": 9.377275884488924e-05,
+  "t0_bjd": 2460234.6038918844,
+  "t0_err": 0.001618860039166029,
+  "cov_t0_period": 9.952840305275265e-09,
+  "rp_rs": 0.033303998650983796,
+  "rp_rs_err": 0.0009194445643112417,
+  "b": 0.37405021826441265,
+  "duration_h": 5.764618302056455,
+  "duration_err_h": 0.11951515346774783,
+  "t2030_bjd": 2462508.622322447,
+  "sigma_t2030": 0.01045294141970076,
+  "error_inflation": 1.0,
+  "chi2_red": 0.9482316082228707,
+  "n_points": 1523,
+  "fit_snr": 20.981896533104255,
+  "n_transits": 4,
+  "n_sectors": 2,
+  "n_windows": 4,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 16.98358829917555,
+  "depth_chi2": 2.390040601225795,
+  "depth_dof": 3,
+  "depth_p": 0.49549125428917595,
+  "sampled": true,
+  "linearity": null,
+  "sector_oc": [
+   {
+    "sector": 57,
+    "epoch": -17.5,
+    "oc": 0.0,
+    "err": 0.0017732496724138127,
+    "snr": 15.108381655402518,
+    "edge": false
+   },
+   {
+    "sector": 84,
+    "epoch": 17.5,
+    "oc": -0.0011082810452586328,
+    "err": 0.0023273901950431287,
+    "snr": 14.561689456821568,
+    "edge": false
+   }
+  ],
+  "steps": 2000,
+  "tau_max": 48.80863223440749,
+  "tau_timing": 36.94204577542651,
+  "rhat_max": 1.0043052408397055,
+  "rhat_timing": 1.0005828803009262,
+  "acceptance": 0.25134999999999996,
+  "ess_timing": 1624.1656015680492,
+  "converged": true,
+  "loss_ratio_new": 0.08703805904488883
+ },
+ "status": "recovered",
+ "vetting": {
+  "missing_sectors": [],
+  "missing_transits": 0,
+  "n_windows": 4,
+  "even_depth": 0.9590866037881601,
+  "odd_depth": 1.0099032741029974,
+  "odd_even_z": 0.4012604092426619
+ }
+}

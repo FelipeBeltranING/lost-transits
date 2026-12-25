@@ -1,0 +1,86 @@
+{
+ "toi": "947.01",
+ "tid": 262330063,
+ "seed": {
+  "t0": 1444.9382000002079,
+  "period": 7.31523,
+  "sig_t0": 0.00135,
+  "sig_p": 0.00108
+ },
+ "sectors": {
+  "5": [
+   "TESS-SPOC",
+   1800
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 7.3189619581930545,
+  "t0": 1444.9382000002079,
+  "snr": 32.31716833698847,
+  "snr_any_phase": 32.31716833698847,
+  "snr_second_period": 0.0,
+  "delta_chi2_second": 1044.3993693212503,
+  "at_grid_edge": false,
+  "n_periods": 9,
+  "period_half_range": 0.014927832772220965,
+  "second_period": null
+ },
+ "snr_inverted": 3.3463137994790046,
+ "fit": {
+  "period": 7.315867337983433,
+  "period_err": 0.0008749714069418168,
+  "t0_bjd": 2458452.253687018,
+  "t0_err": 0.0007002475361403146,
+  "cov_t0_period": -3.313201017531748e-08,
+  "rp_rs": 0.11687533307493805,
+  "rp_rs_err": 0.017934914100912948,
+  "b": 0.9570031398363559,
+  "duration_h": 2.1184474138987412,
+  "duration_err_h": 0.09948316042638253,
+  "t2030_bjd": 2462505.243865836,
+  "sigma_t2030": 0.4846967974032124,
+  "error_inflation": 1.0,
+  "chi2_red": 1.0946497726440811,
+  "n_points": 33,
+  "fit_snr": 31.11774481615876,
+  "n_transits": 3,
+  "n_sectors": 1,
+  "n_windows": 3,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 25.086723108685796,
+  "depth_chi2": 0.2743385114695832,
+  "depth_dof": 2,
+  "depth_p": 0.8718226526599495,
+  "sampled": true,
+  "linearity": null,
+  "sector_oc": [
+   {
+    "sector": 5,
+    "epoch": 0.0,
+    "oc": 0.0,
+    "err": 0.0007279049504958243,
+    "snr": 31.117744816185787,
+    "edge": false
+   }
+  ],
+  "steps": 2500,
+  "tau_max": 68.48224855277407,
+  "tau_timing": 49.55965000537851,
+  "rhat_max": 1.0103054554739888,
+  "rhat_timing": 1.0025485135490635,
+  "acceptance": 0.19324999999999998,
+  "ess_timing": 1513.3278784628333,
+  "converged": true,
+  "loss_ratio_new": 10.982310027010305
+ },
+ "status": "recovered",
+ "vetting": {
+  "missing_sectors": [],
+  "missing_transits": 0,
+  "n_windows": 3,
+  "even_depth": 1.0576609188954917,
+  "odd_depth": 1.0020211329742497,
+  "odd_even_z": -0.8034540320361043
+ }
+}

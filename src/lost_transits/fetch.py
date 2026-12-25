@@ -1,6 +1,7 @@
 """Download catalogue tables and record when, from where and what was obtained."""
 
 import datetime as dt
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -50,6 +51,18 @@ def fetch(name, raw_dir="data/raw", manifest="data/manifest.json"):
     path = raw / f"{name}.csv"
     path.write_bytes(resp.content)
     return record(name, path, QUERIES[name], manifest)
+
+
+def snapshot(raw_dir="data/raw", snap_dir="data/snapshot", manifest="data/manifest.json"):
+    """Unpack the tables used in the report (kept in git) and check them against the manifest."""
+    want = json.loads(Path(manifest).read_text())
+    Path(raw_dir).mkdir(parents=True, exist_ok=True)
+    for f in sorted(Path(snap_dir).glob("*.gz")):
+        path = Path(raw_dir) / f.stem
+        path.write_bytes(gzip.decompress(f.read_bytes()))
+        if sha256(path) != want[path.stem]["sha256"]:
+            raise RuntimeError(f"{path} does not match the manifest")
+        print(path, "ok")
 
 
 def fetch_exoclock(raw_dir="data/raw", manifest="data/manifest.json"):

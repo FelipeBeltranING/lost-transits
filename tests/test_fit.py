@@ -105,3 +105,21 @@ def test_scattered_sectors_inflate_the_errors():
     for o in oc:
         o["oc"] = 0.001 + 2e-5 * o["epoch"]  # a straight line only means another P and T0
     assert fit.error_inflation(fit.rephase_chi2(oc)) == 1.0
+
+
+def test_vetting_sees_absent_transits_and_odd_even_depths():
+    from lost_transits import vet
+    d = synthetic()
+    p = np.array([T0, P, K, 0.3, np.log(DUR), 0.3, 0.35])
+    res = {"linearity": None}
+    v = vet.signal_checks(d, DUR, (), K**2, p)
+    assert vet.flags(res, v) == [] and 0.9 < v["odd_depth"] < 1.1
+    # a period that fits the first sectors but not the last one
+    off = np.array([T0, P + 0.6 * DUR * P / 1000, *p[2:]])
+    assert "missing_transits" in vet.flags(res, vet.signal_checks(d, DUR, (), K**2, off))
+    # every second transit half as deep: a binary at twice the period
+    n = np.round((d["time"] - T0) / P)
+    odd = n % 2 == 1
+    d["flux"][odd] = 1 + (d["flux"][odd] - synthetic(k=1e-4)["flux"][odd]) / 2 + (
+        synthetic(k=1e-4)["flux"][odd] - 1)
+    assert "odd_even_depths" in vet.flags(res, vet.signal_checks(d, DUR, (), K**2, p))

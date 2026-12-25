@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import fit, lightcurves, recover
+from . import fit, lightcurves, recover, vet
 from .batch import job_rows, load_tables
 from .process import companions, judge, row_seed
 
@@ -74,7 +74,9 @@ def _job(a):
         dt = o["t0_bjd"] - 2457000 - tr["t0"] - n * tr["period"]
         n30 = np.round((o["t2030_bjd"] - 2457000 - tr["t0"]) / tr["period"])
         d30 = o["t2030_bjd"] - 2457000 - tr["t0"] - n30 * tr["period"]
+        v = vet.signal_checks(data, dur, (), depth, np.median(x, axis=0))
         return {**w, "outcome": judge(h, o), "fit_snr": o["fit_snr"],
+                "flags": ";".join(vet.flags(o, v)), "odd_even_z": v["odd_even_z"],
                 "snr_without_strongest": o["snr_without_strongest"], "depth_p": o["depth_p"],
                 "n_windows_rejected": o["n_windows_rejected"], "n_transits": o["n_transits"],
                 "dt_min": dt * 1440, "err_min": o["t0_err"] * 1440, "z_t0": dt / o["t0_err"],
@@ -102,6 +104,11 @@ def summary(d):
     g = d[d.outcome == "recovered"]
     s = {"outcomes": d.outcome.value_counts().to_dict(),
          "wrong_period_among_recovered": int(g.wrong_period.sum())}
+    if "flags" in g:
+        bad = g["flags"].fillna("") != ""
+        s["flagged"] = int(bad.sum())
+        g = g[~bad]
+        s["wrong_period_after_flags"] = int(g.wrong_period.sum())
     for name, q in {"all": g, "snr<12": g[g.fit_snr < 12],
                     "snr 12-20": g[g.fit_snr.between(12, 20)], "snr>20": g[g.fit_snr > 20]}.items():
         s[name] = {"n": len(q)}

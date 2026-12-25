@@ -13,7 +13,7 @@ MIN_DEPTH_P = 1e-3  # chi-square probability that all transits share one depth
 MIN_LOO_SNR = 4.0  # signal left after removing the strongest transit
 
 STATUSES = {
-    "recovered": "signal found at a unique period, chains converged",
+    "recovered": "signal found at a unique period, timing converged",
     "ambiguous_period": "signal found, but another period fits nearly as well",
     "phase_conflict": "a clearly stronger signal exists at another phase",
     "not_recovered": "no signal above the threshold inside the catalogue uncertainties",
@@ -39,6 +39,17 @@ def companions(r, table):
     return [{**row_seed(q), "dur": float(q.pl_trandurh / 24)} for q in o.itertuples()]
 
 
+def timing_converged(res):
+    """True when tc and P have converged although a nuisance parameter has not.
+
+    Grazing shapes leave the radius ratio and impact parameter strongly correlated, and those
+    chains mix slowly. They hardly affect the timing, which is what is published.
+    """
+    return ("tau_timing" in res and res["steps"] > 50 * res["tau_timing"]
+            and res["ess_timing"] > 1000 and res["rhat_timing"] < 1.01
+            and res["rhat_max"] < 1.1 and 0.1 < res["acceptance"] < 0.8)
+
+
 def judge(h, res):
     """Status of a fitted signal from its search and fit diagnostics."""
     if h["delta_chi2_second"] < recover.MIN_DELTA_CHI2:
@@ -47,7 +58,7 @@ def judge(h, res):
         return "weak_fit"
     if res["snr_without_strongest"] < MIN_LOO_SNR or (res["depth_p"] or 0) < MIN_DEPTH_P:
         return "inconsistent_signal"
-    return "recovered" if res["converged"] else "not_converged"
+    return "recovered" if res["converged"] or timing_converged(res) else "not_converged"
 
 
 def reassess(o):
@@ -69,7 +80,7 @@ def reassess(o):
     return {**o, "status": judge(o["search"], q)}
 
 
-def process(r, table, seed=None, sampler=True):
+def process(r, table, seed=None, sampler=True, max_steps=12000):
     """r: row with catalogue columns; seed: optional replacement starting ephemeris."""
     seed = seed or row_seed(r)
     dur, depth = float(r.pl_trandurh / 24), float(r.pl_trandep * 1e-6)
@@ -93,7 +104,7 @@ def process(r, table, seed=None, sampler=True):
         return {**out, "status": "searched"}
     rng = np.random.default_rng(zlib.crc32(str(r.toi).encode()))
     res, x, _, _ = fit.run(data, h, dur, depth, others, rng, screen=lambda c: judge(
-        h, {**c, "converged": True}) == "recovered")
+        h, {**c, "converged": True}) == "recovered", max_steps=max_steps)
     out["fit"] = res
     out["status"] = judge(h, res)
     if x is not None:
@@ -101,12 +112,12 @@ def process(r, table, seed=None, sampler=True):
     return out
 
 
-def safe_process(r, table, out_dir, seed=None):
+def safe_process(r, table, out_dir, seed=None, max_steps=12000):
     """Run process, write <toi>.json (and thinned chains) and never raise."""
     out_dir = Path(out_dir)
     (out_dir / "chains").mkdir(parents=True, exist_ok=True)
     try:
-        o = process(r, table, seed)
+        o = process(r, table, seed, max_steps=max_steps)
     except Exception as err:
         o = {"toi": str(r.toi), "tid": int(r.tid), "status": "error",
              "message": f"{type(err).__name__}: {err}"[:500]}

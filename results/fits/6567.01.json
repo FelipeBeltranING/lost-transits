@@ -1,0 +1,96 @@
+{
+ "toi": "6567.01",
+ "tid": 366316586,
+ "seed": {
+  "t0": 3070.335762999952,
+  "period": 4.9486116,
+  "sig_t0": 0.001473,
+  "sig_p": 0.000596
+ },
+ "sectors": {
+  "65": [
+   "SPOC",
+   120
+  ],
+  "102": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {
+  "11": {
+   "author": "QLP",
+   "uri": "mast:HLSP/qlp/s0011/0000/0003/6631/6586/hlsp_qlp_tess_ffi_s0011-0000000366316586_tess_v01_llc.fits",
+   "error": "ValueError: only 0 good cadences"
+  }
+ },
+ "search": {
+  "period": 4.949055501882047,
+  "t0": 3070.328841244005,
+  "snr": 21.422623694400453,
+  "snr_any_phase": 21.422623694400453,
+  "snr_second_period": 15.352856315383546,
+  "delta_chi2_second": 223.2186089110753,
+  "at_grid_edge": false,
+  "n_periods": 303,
+  "period_half_range": 0.004768,
+  "second_period": 4.948262819949821
+ },
+ "snr_inverted": 4.098039726280518,
+ "fit": {
+  "period": 4.949002516890649,
+  "period_err": 5.077899519707713e-06,
+  "t0_bjd": 2460530.592827102,
+  "t0_err": 0.0005598132303108336,
+  "cov_t0_period": -1.8338513692580314e-10,
+  "rp_rs": 0.10479937088103917,
+  "rp_rs_err": 0.0244468731098928,
+  "b": 0.9135016443297466,
+  "duration_h": 1.3107029710760203,
+  "duration_err_h": 0.08945263094948731,
+  "t2030_bjd": 2462505.244788736,
+  "sigma_t2030": 0.002066895597981391,
+  "error_inflation": 1.0,
+  "chi2_red": 0.7840390898168612,
+  "n_points": 954,
+  "fit_snr": 23.298056568878188,
+  "n_transits": 8,
+  "n_sectors": 2,
+  "n_windows": 8,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 21.37432353180183,
+  "depth_chi2": 8.089037284829374,
+  "depth_dof": 7,
+  "depth_p": 0.32480824253922297,
+  "sampled": true,
+  "linearity": null,
+  "sector_oc": [
+   {
+    "sector": 65,
+    "epoch": -91.00423728813558,
+    "oc": 0.0,
+    "err": 0.0007917423960998263,
+    "snr": 16.1036920820975,
+    "edge": false
+   },
+   {
+    "sector": 102,
+    "epoch": 123.00000000000001,
+    "oc": -4.65730821235192e-05,
+    "err": 0.0008848885603468647,
+    "snr": 16.836588296028278,
+    "edge": false
+   }
+  ],
+  "steps": 12000,
+  "tau_max": 1334.7149259129528,
+  "tau_timing": 124.92359570995116,
+  "rhat_max": 1.130694693566368,
+  "rhat_timing": 1.0041367850648975,
+  "acceptance": 0.13672916666666668,
+  "ess_timing": 1921.1742876600701,
+  "converged": false,
+  "loss_ratio_new": 0.07569296087095889
+ },
+ "status": "not_converged"
+}

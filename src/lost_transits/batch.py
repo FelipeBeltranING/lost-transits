@@ -10,15 +10,19 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import lightcurves, propagate, recover
+from . import lightcurves, literature, propagate, recover, vet
 from .process import companions, reassess, row_seed, safe_process
 
 FITS = "results/fits"
+# rms of (fit - reference) / error for Kepler planets in the validation: errors are widened by
+# this factor before deciding that an object no longer needs attention
+SAFETY = 1.4
 
 
 def _job(a):
     os.environ["OMP_NUM_THREADS"] = "1"
-    return safe_process(*a)
+    r, star, out, max_steps = a
+    return safe_process(r, star, out, max_steps=max_steps)
 
 
 def load_tables():
@@ -33,33 +37,36 @@ def job_rows(table, toi):
     return r, table[table.tid == r.tid]
 
 
-def fit_ranks(first, last, workers=8, redo=False, out=FITS, restarts=5):
-    """Fit every object in a range of ranks. Objects that already have a result are skipped.
+def fit_ranks(first, last, workers=8, redo=False, out=FITS, restarts=5,
+              retry=(), max_steps=12000):
+    """Fit every object in a range of ranks. Objects that already have a result are skipped,
+    except those whose status is in `retry`.
 
     When the system kills a worker (typically for lack of memory) the whole pool is lost: what
     is left is started again with fewer workers.
     """
     for k in range(restarts + 1):
         try:
-            return _fit_ranks(first, last, max(workers - 2 * k, 2), redo and k == 0, out)
+            return _fit_ranks(first, last, max(workers - 2 * k, 2), redo and k == 0, out,
+                              {"error", *retry}, max_steps)
         except BrokenProcessPool:
             print(f"a worker was killed; restart {k + 1}", flush=True)
     raise RuntimeError(f"worker pool lost {restarts + 1} times")
 
 
-def _fit_ranks(first, last, workers, redo, out):
+def _fit_ranks(first, last, workers, redo, out, retry, max_steps):
     table, ranked = load_tables()
     todo = ranked[ranked["rank"].between(first, last)]
     done = Path(out)
     rows = []
     for r in todo.itertuples():
         f = done / f"{r.toi}.json"
-        if not redo and f.exists() and json.loads(f.read_text())["status"] != "error":
+        if not redo and f.exists() and json.loads(f.read_text())["status"] not in retry:
             continue
         rows.append(job_rows(table, r.toi))
     print(f"ranks {first}-{last}: {len(todo)} objects, {len(rows)} to do", flush=True)
     with ProcessPoolExecutor(workers) as ex:
-        jobs = {ex.submit(_job, (r, star, out)): r.toi for r, star in rows}
+        jobs = {ex.submit(_job, (r, star, out, max_steps)): r.toi for r, star in rows}
         for k, j in enumerate(as_completed(jobs), 1):
             o = j.result()
             f, h = o.get("fit", {}), o.get("search", {})
@@ -111,7 +118,11 @@ def catalog(out=FITS):
     _, ranked = load_tables()
     rows = []
     for f in sorted(Path(out).glob("*.json")):
-        o = reassess(json.loads(f.read_text()))
+        o = json.loads(f.read_text())
+        old = json.dumps(o, indent=1)
+        o = reassess(o)
+        if json.dumps(o, indent=1) != old:  # stored results always follow the current rules
+            f.write_text(json.dumps(o, indent=1))
         q, h = o.get("fit") or {}, o.get("search") or {}
         ok = o["status"] == "recovered"
         z = (q["period"] - o["seed"]["period"]) / o["seed"]["sig_p"] if "period" in q else None
@@ -127,6 +138,12 @@ def catalog(out=FITS):
                   "snr_without_strongest", "depth_p", "n_windows_rejected"):
             w["new_" + c if c in ("period", "period_err", "t0_bjd", "t0_err") else c] = (
                 q.get(c) if ok else None)
+        lin = q.get("linearity")
+        w["linearity_p"] = lin["p"] if ok and lin else None
+        w["shape_converged"] = q.get("converged") if ok else None
+        v = o.get("vetting") or {}
+        w["odd_even_z"] = v.get("odd_even_z") if ok else None
+        w["flags"] = ";".join(vet.flags(q, v)) if ok and "odd_even_z" in v else ""
         w["period_shift_sigma"] = z if ok else None
         w["shift_2030_h"] = None
         if ok:
@@ -139,19 +156,35 @@ def catalog(out=FITS):
     fits = pd.DataFrame(rows)
     c = ranked.merge(fits, on="toi", how="left") if len(fits) else ranked.assign(status=None)
     c["status"] = c.status.fillna("not_processed")
-    fixed = (c.status == "recovered") & (c.loss_ratio_new <= 1)
-    published = c.lit_loss_ratio <= 1
-    # signal absent, contradictory or swamped by stellar activity in the TESS data: a person
-    # should look before telescope time is spent
-    unseen = c.status.isin(["not_recovered", "phase_conflict", "weak_fit",
-                            "inconsistent_signal"])
+    c["flags"] = c["flags"].fillna("")
+    accepted = c.status == "recovered"
+    c["loss_ratio_safe"] = SAFETY * c.loss_ratio_new
+    # a published prediction that misses the transits seen by TESS, in 2030
+    d = c.t2030_bjd - c.lit_t2030_bjd
+    d = (d - (d / c.pl_orbper).round() * c.pl_orbper).abs()
+    err = np.hypot(SAFETY * c.sigma_t2030, c.lit_sigma_t_days)
+    wrong = accepted & (c["flags"] == "") & (d > c.half_duration_days) & (d > 3 * err)
+    ttv = c.lit_ttv.eq(True)
+    published = literature.usable(c) & ~wrong
+    clash = wrong | c.lit_conflict.eq(True)
+    distrust = accepted & (c["flags"] != "")
+    for name, m in (("ttv", ttv), ("published_conflict", clash)):
+        c["flags"] = c["flags"].where(~m, (c["flags"] + ";" + name).str.strip(";"))
+    fixed = accepted & ~distrust & ~ttv & (c.loss_ratio_safe <= 1)
+    # signal absent, contradictory or not a clean linear ephemeris: a person should look
+    # before telescope time is spent
+    look = distrust | ttv | (clash & ~accepted) | c.status.isin([
+        "not_recovered", "phase_conflict", "weak_fit", "inconsistent_signal", "not_converged",
+        "no_data", "error"])
     c["action"] = np.select(
-        [fixed, published, c.status == "not_processed", unseen],
+        [fixed, published, c.status == "not_processed", look],
         ["use_new_ephemeris", "use_published_ephemeris", "not_processed", "review_first"],
         "observe")
+    c["newly_rescued"] = fixed & ~published
     c["observe_order"] = c["rank"].where(c.action == "observe").rank()
     front = ["rank", "toi", "tid", "tfopwg_disp", "action", "observe_order", "status", "score",
-             "loss_ratio", "loss_ratio_new", "pl_orbper", "sig_p", "pl_tranmid", "sig_t0",
+             "loss_ratio", "loss_ratio_new", "loss_ratio_safe", "flags", "newly_rescued",
+             "pl_orbper", "sig_p", "pl_tranmid", "sig_t0",
              "new_period", "new_period_err", "new_t0_bjd", "new_t0_err", "cov_t0_period",
              "t2030_bjd", "sigma_t2030", "shift_2030_h", "period_shift_sigma"]
     drop = [x for x in c if x.endswith(("lim", "symerr")) or x in (
@@ -164,6 +197,9 @@ def catalog(out=FITS):
     rest = [x for x in rest if x in keep or x.startswith(("s_", "lit_")) or x in fits]
     c[front + rest].to_csv("catalog.csv", index=False)
     s = {"processed": int((c.status != "not_processed").sum()),
-         "status": c.status.value_counts().to_dict(), "action": c.action.value_counts().to_dict()}
+         "status": c.status.value_counts().to_dict(),
+         "action": c.action.value_counts().to_dict(),
+         "newly_rescued": int(c.newly_rescued.sum()),
+         "flags": c["flags"][c["flags"] != ""].str.split(";").explode().value_counts().to_dict()}
     Path("results/catalog_summary.json").write_text(json.dumps(s, indent=2) + "\n")
     return c, s

@@ -1,0 +1,86 @@
+{
+ "toi": "5389.01",
+ "tid": 39143128,
+ "seed": {
+  "t0": 2609.4454100001603,
+  "period": 10.4014008,
+  "sig_t0": 0.005126,
+  "sig_p": 0.0032728
+ },
+ "sectors": {
+  "48": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 10.4014008,
+  "t0": 2609.4454100001603,
+  "snr": 14.157827858763264,
+  "snr_any_phase": 14.157827858763264,
+  "snr_second_period": 0.0,
+  "delta_chi2_second": 200.4440896783732,
+  "at_grid_edge": false,
+  "n_periods": 13,
+  "period_half_range": 0.0261824,
+  "second_period": null
+ },
+ "snr_inverted": 3.5372783754985533,
+ "fit": {
+  "period": 10.401412043390263,
+  "period_err": 0.0026645795435431626,
+  "t0_bjd": 2459630.2487569745,
+  "t0_err": 0.0018898329859682041,
+  "cov_t0_period": 3.635436504285766e-06,
+  "rp_rs": 0.1977596551694586,
+  "rp_rs_err": 0.007767144407249338,
+  "b": 0.23407862682561792,
+  "duration_h": 2.437709766117714,
+  "duration_err_h": 0.10876989491312092,
+  "t2030_bjd": 2462511.4395225937,
+  "sigma_t2030": 0.7394540463524367,
+  "error_inflation": 1.0,
+  "chi2_red": 0.8125254459026487,
+  "n_points": 432,
+  "fit_snr": 15.269357778095475,
+  "n_transits": 2,
+  "n_sectors": 1,
+  "n_windows": 2,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 10.678379035442344,
+  "depth_chi2": 0.016601829603131547,
+  "depth_dof": 1,
+  "depth_p": 0.897477854463606,
+  "sampled": true,
+  "linearity": null,
+  "sector_oc": [
+   {
+    "sector": 48,
+    "epoch": -0.5,
+    "oc": 0.0,
+    "err": 0.0012384635558525953,
+    "snr": 15.269357778095578,
+    "edge": false
+   }
+  ],
+  "steps": 2000,
+  "tau_max": 49.698803992700945,
+  "tau_timing": 33.54452938744312,
+  "rhat_max": 1.0043015308669954,
+  "rhat_timing": 1.002223340390792,
+  "acceptance": 0.265675,
+  "ess_timing": 1788.6672162543464,
+  "converged": true,
+  "loss_ratio_new": 14.560303576025879
+ },
+ "status": "recovered",
+ "vetting": {
+  "missing_sectors": [],
+  "missing_transits": 0,
+  "n_windows": 2,
+  "even_depth": 0.9948903337132595,
+  "odd_depth": 1.0249891570873038,
+  "odd_even_z": 0.22722074525207372
+ }
+}

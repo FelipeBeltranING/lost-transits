@@ -1,0 +1,86 @@
+{
+ "toi": "7495.01",
+ "tid": 377240984,
+ "seed": {
+  "t0": 3804.0134189999662,
+  "period": 11.5843559,
+  "sig_t0": 0.004185,
+  "sig_p": 0.0058658
+ },
+ "sectors": {
+  "92": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 11.5843559,
+  "t0": 3804.0134189999662,
+  "snr": 7.78043660208213,
+  "snr_any_phase": 7.78043660208213,
+  "snr_second_period": 0.0,
+  "delta_chi2_second": 60.53519371901932,
+  "at_grid_edge": false,
+  "n_periods": 13,
+  "period_half_range": 0.0469264,
+  "second_period": null
+ },
+ "snr_inverted": 2.3970413564090736,
+ "fit": {
+  "period": 11.583387796261542,
+  "period_err": 0.003780966430291903,
+  "t0_bjd": 2460815.5977093237,
+  "t0_err": 0.003736774566152418,
+  "cov_t0_period": -1.7177299373162556e-06,
+  "rp_rs": 0.04683084172915043,
+  "rp_rs_err": 0.003681123856321717,
+  "b": 0.4435325456947703,
+  "duration_h": 3.5266738621449316,
+  "duration_err_h": 0.2802572461971354,
+  "t2030_bjd": 2462506.7716643945,
+  "sigma_t2030": 0.551579259841952,
+  "error_inflation": 1.0,
+  "chi2_red": 1.0481949566460165,
+  "n_points": 623,
+  "fit_snr": 8.489553259741742,
+  "n_transits": 2,
+  "n_sectors": 1,
+  "n_windows": 2,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 5.7546307997755655,
+  "depth_chi2": 0.08436787720716117,
+  "depth_dof": 1,
+  "depth_p": 0.7714632078952687,
+  "sampled": true,
+  "linearity": null,
+  "sector_oc": [
+   {
+    "sector": 92,
+    "epoch": 0.0,
+    "oc": 0.0,
+    "err": 0.001962600197115607,
+    "snr": 8.489553259724982,
+    "edge": false
+   }
+  ],
+  "steps": 2000,
+  "tau_max": 42.69393822699871,
+  "tau_timing": 35.05901645823676,
+  "rhat_max": 1.0084903645089633,
+  "rhat_timing": 1.0062662057186642,
+  "acceptance": 0.2481,
+  "ess_timing": 1711.39997813326,
+  "converged": true,
+  "loss_ratio_new": 7.507301640960655
+ },
+ "status": "recovered",
+ "vetting": {
+  "missing_sectors": [],
+  "missing_transits": 0,
+  "n_windows": 2,
+  "even_depth": NaN,
+  "odd_depth": 0.9861177884871214,
+  "odd_even_z": null
+ }
+}

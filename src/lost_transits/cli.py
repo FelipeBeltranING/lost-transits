@@ -12,6 +12,8 @@ for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 
 def cmd_fetch(a):
     from . import fetch
+    if a.snapshot:
+        return fetch.snapshot()
     for name in fetch.QUERIES:
         print(name, json.dumps(fetch.fetch(name)))
     print("exoclock", json.dumps(fetch.fetch_exoclock()))
@@ -56,7 +58,12 @@ def cmd_validate(a):
 
 def cmd_fit(a):
     from .batch import fit_ranks
-    fit_ranks(a.first, a.last, a.workers, a.redo, a.out)
+    fit_ranks(a.first, a.last, a.workers, a.redo, a.out, retry=a.retry, max_steps=a.max_steps)
+
+
+def cmd_vet(a):
+    from .vet import vet_all
+    print(len(vet_all(workers=a.workers, redo=a.redo)), "results checked")
 
 
 def cmd_null(a):
@@ -79,17 +86,27 @@ def cmd_figures(a):
     make_all()
 
 
+def cmd_report(a):
+    from .report import build
+    build()
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="lost-transits", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("fetch", help="download the TOI and published-planet tables"
-                   ).set_defaults(func=cmd_fetch)
+    q = sub.add_parser("fetch", help="download the TOI and published-planet tables")
+    q.add_argument("--snapshot", action="store_true",
+                   help="unpack the dated tables stored in the repository instead")
+    q.set_defaults(func=cmd_fetch)
     sub.add_parser("rank", help="propagate to 2030, classify and rank").set_defaults(func=cmd_rank)
     d = sub.add_parser("download", help="download all sectors for a range of ranks")
     d.set_defaults(func=cmd_download)
     f = sub.add_parser("fit", help="recover and refit a range of ranks (resumes by default)")
     f.add_argument("--redo", action="store_true", help="refit objects that already have a result")
     f.add_argument("--out", default="results/fits")
+    f.add_argument("--retry", nargs="*", default=[], metavar="STATUS",
+                   help="also refit objects with these statuses, e.g. not_converged")
+    f.add_argument("--max-steps", type=int, default=12000)
     f.set_defaults(func=cmd_fit)
     n = sub.add_parser("null-test", help="false-alarm rate of the search")
     n.set_defaults(func=cmd_null)
@@ -101,12 +118,17 @@ def build_parser():
     for q in (d, f, n, c):
         q.add_argument("first", type=int)
         q.add_argument("last", type=int)
+    w = sub.add_parser("vet", help="look for missing transits and odd-even depth differences")
+    w.add_argument("--redo", action="store_true")
+    w.set_defaults(func=cmd_vet)
     sub.add_parser("catalog", help="write catalog.csv").set_defaults(func=cmd_catalog)
     sub.add_parser("figures", help="draw every figure").set_defaults(func=cmd_figures)
+    sub.add_parser("report", help="fill the report with the current numbers"
+                   ).set_defaults(func=cmd_report)
     v = sub.add_parser("validate", help="refit ten planets with precise reference ephemerides")
     v.add_argument("--extended", action="store_true", help="further Kepler planets instead")
     v.set_defaults(func=cmd_validate)
-    for q in (d, f, n, c, v):
+    for q in (d, f, n, c, v, w):
         q.add_argument("--workers", type=int, default=8)
     return p
 

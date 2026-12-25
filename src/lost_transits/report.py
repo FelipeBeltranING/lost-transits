@@ -1,0 +1,153 @@
+"""Fill report/report.template.md with the numbers in results/, so that text and data agree."""
+
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import propagate
+
+R = Path("results")
+STATUS = {
+    "recovered": "accepted ephemeris",
+    "ambiguous_period": "transits found, but several periods fit equally well",
+    "not_recovered": "no signal above the threshold at the catalogue phase and period",
+    "not_converged": "chains did not converge; no ephemeris is given",
+    "phase_conflict": "a stronger signal exists at another phase",
+    "inconsistent_signal": "depths differ between transits, or one transit carries the signal",
+    "weak_fit": "signal below the threshold once the full model is fitted",
+    "no_data": "no usable light curve",
+    "error": "processing error",
+    "not_processed": "not fitted",
+}
+
+
+def table(rows):
+    return "\n".join("| " + " | ".join(str(x) for x in r) + " |" for r in rows)
+
+
+def words(d):
+    return ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in d.items())
+
+
+def lost_with_correlation(t, rho):
+    """Clean objects lost if T0 and P had correlation rho in every row."""
+    c = t[t.group == "clean"]
+    a, b = c.sig_t0, c.n_orbits * c.sig_p
+    s = np.sqrt(np.maximum(a**2 + b**2 + 2 * rho * a * b, 0))
+    return int((s > c.half_duration_days).sum())
+
+
+def calibration_text(s, name):
+    a, rec = s["all"], s["outcomes"].get("recovered", 0)
+    n = sum(s["outcomes"].values())
+    return (f"{name}: {n} injections, {rec} accepted, "
+            f"**{s['wrong_period_among_recovered']} with a wrong period**. Pulls (error divided by "
+            f"quoted error) should have rms 1: T0 {a['z_t0']['rms']:.2f}, P "
+            f"{a['z_period']['rms']:.2f}, 2030 prediction {a['z_2030']['rms']:.2f}; the "
+            f"68th percentiles of their absolute values are {a['z_t0']['p68_abs']:.2f}, "
+            f"{a['z_period']['p68_abs']:.2f} and {a['z_2030']['p68_abs']:.2f}.")
+
+
+def values():
+    s = json.loads((R / "summary.json").read_text())
+    man = json.loads(Path("data/manifest.json").read_text())
+    c = pd.read_csv("catalog.csv", dtype={"toi": str})
+    g = c[c.status == "recovered"]
+    act = c.action.value_counts()
+    t = propagate.propagate(propagate.load_toi("data/raw/toi.csv"))
+    val = pd.read_csv(R / "validation/validation.csv")
+    k = json.loads((R / "validation_kepler/summary.json").read_text())
+    r1 = pd.read_csv(R / "calibration/round1_before_artefact_checks.csv")
+    r1 = r1[r1.outcome == "recovered"]
+    o = s["sensitivity"]["random"]["overlap_p5_p50_p95"]
+    named = s["sensitivity"]["named"]
+    disp = {"PC": "PC, candidate", "APC": "APC, ambiguous candidate", "CP": "CP, confirmed",
+            "KP": "KP, known before TESS"}
+
+    def num(x, f="{:.1f}"):
+        return "-" if pd.isna(x) else f.format(x)
+
+    obs = c[c.action == "observe"].head(20)
+    rev = c[c.action == "review_first"].head(12)
+    v = {
+        "date": man["toi"]["downloaded_utc"][:10], "toi_rows": f"{man['toi']['rows']:,}",
+        "toi_sha": man["toi"]["sha256"][:16] + "...", "included": f"{s['included']:,}",
+        "clean": f"{s['groups']['clean']:,}", "unusable": s["groups"]["unusable"],
+        "suspect": s["groups"]["suspect"], "lost_clean": f"{s['lost_clean']:,}",
+        "lost_pct": f"{100 * s['lost_clean'] / s['groups']['clean']:.1f}",
+        "lost_suspect": s["lost_suspect"], "phase_unc": s["phase_unconstrained_clean"],
+        "ranked": f"{s['ranked']:,}", "unranked": s["unranked"],
+        "lost_corr_plus": f"{lost_with_correlation(t, 1):,}",
+        "lost_corr_minus": f"{lost_with_correlation(t, -1):,}",
+        "unusable_reasons": words(s["unusable_reasons"]),
+        "suspect_reasons": words(s["suspect_reasons"]),
+        "disp_table": table((disp[d], x["total"], x["lost"],
+                             f"{100 * x['lost'] / x['total']:.0f}%")
+                            for d, x in s["by_disposition_clean"].items()),
+        "lit_has": int(c.lit_loss_ratio.notna().sum()),
+        "lit_ok": int((c.lit_loss_ratio <= 1).sum()),
+        "ov5": f"{100 * o[0]:.0f}", "ov50": f"{100 * o[1]:.0f}", "ov95": f"{100 * o[2]:.0f}",
+        "ov_equal": f"{100 * named['equal weights']['top_overlap']:.0f}",
+        "ov_large": f"{100 * named['large planets preferred']['top_overlap']:.0f}",
+        "processed": f"{(c.status != 'not_processed').sum():,}", "recovered": f"{len(g):,}",
+        "fixed": f"{(g.loss_ratio_new <= 1).sum():,}",
+        "resolved": int(act.get("use_new_ephemeris", 0) + act.get("use_published_ephemeris", 0)),
+        "use_new": int(act.get("use_new_ephemeris", 0)),
+        "use_published": int(act.get("use_published_ephemeris", 0)),
+        "observe": int(act.get("observe", 0)), "review": int(act.get("review_first", 0)),
+        "med_before": f"{g.loss_ratio.median():.1f}",
+        "med_after": f"{g.loss_ratio_new.median():.2f}",
+        "zp_med": f"{g.period_shift_sigma.abs().median():.2f}",
+        "zp3": int((g.period_shift_sigma.abs() > 3).sum()), "zp3_exp": f"{0.0027 * len(g):.0f}",
+        "status_table": table((x.replace("_", " "), n, STATUS.get(x, ""))
+                              for x, n in c.status.value_counts().items()),
+        "observe_table": "| Rank | TOI | Type | R (Earth) | Tmag | Ratio, TOI table | "
+        "Ratio, refit | Refit outcome |\n|---|---|---|---|---|---|---|---|\n" + table(
+            (r.rank, r.toi, r.tfopwg_disp, num(r.pl_rade), num(r.st_tmag), num(r.loss_ratio),
+             num(r.loss_ratio_new), r.status.replace("_", " ")) for r in
+            obs.itertuples()),
+        "review_table": "| Rank | TOI | Type | Sectors | Search S/N | Outcome |\n"
+        "|---|---|---|---|---|---|\n" + table(
+            (r.rank, r.toi, r.tfopwg_disp, num(r.n_sectors_available, "{:.0f}"), num(r.search_snr),
+             r.status.replace("_", " ")) for r in rev.itertuples()),
+        "validation_table": "| Planet | Outcome | Sectors | Fit minus reference (min) | Combined "
+        "error (min) | Sigma | Sigma, ExoClock |\n|---|---|---|---|---|---|---|\n" + table(
+            (r.planet, r.status.replace("_", " "), r.n_sectors, num(r.dt_min, "{:+.2f}"),
+             num(np.hypot(r.fit_err_min, r.ref_err_min), "{:.2f}"), num(r.z_t, "{:+.1f}"),
+             num(r.exoclock_z, "{:+.1f}")) for r in val.itertuples()),
+        "kn": k["n"], "krec": k["status"].get("recovered", 0),
+        "kmed_h": f"{k['holczer']['median_z']:+.2f}", "kmed_d": f"{k['dr25']['median_z']:+.2f}",
+        "krms_h": f"{k['holczer']['rms_z']:.2f}", "krms_d": f"{k['dr25']['rms_z']:.2f}",
+        "r1_wrong": int(r1.wrong_period.astype(bool).sum()), "r1_rec": len(r1),
+    }
+    r2 = json.loads((R / "calibration/round2.json").read_text())
+    v["calib_text"] = calibration_text(r2, "Second round")
+    f = R / "injections.json"
+    if f.exists():
+        v["calib_text"] += (
+            "\n\nThe thresholds were tightened after seeing that round, so it cannot be the final "
+            "test. " + calibration_text(json.loads(f.read_text()),
+                                        "Third round, on other stars and with the rules frozen"))
+    f = R / "null_search.json"
+    v["null_text"] = ""
+    if f.exists():
+        n = json.loads(f.read_text())
+        q = n["snr_p50_p90_p99_max"]
+        v["null_text"] = (
+            f"The same search with {n['trials']} deliberately wrong ephemerides on "
+            f"{n['objects']} stars gives a median best signal-to-noise of {q[0]:.1f} and a 99th "
+            f"percentile of {q[2]:.1f}; {100 * n['false_alarm_rate_at_threshold']:.1f}% exceed the "
+            "threshold before the later consistency checks.")
+    f = Path("docs/refutation.md")
+    v["refute_text"] = f.read_text(encoding="utf-8") if f.exists() else ""
+    return v
+
+
+def build():
+    text = Path("report/report.template.md").read_text(encoding="utf-8")
+    for k, x in values().items():
+        text = text.replace("{" + k + "}", str(x))
+    Path("report/report.md").write_text(text, encoding="utf-8", newline="\n")
+    return text
