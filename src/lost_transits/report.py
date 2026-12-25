@@ -58,7 +58,8 @@ def calibration_text(d, name):
     failed = f" ({failed} could not be run)" if failed else ""
     return (f"{name}: {len(d)} injections{failed}, {len(g)} accepted, "
             f"**{int(out.sum())} wrong by more than 5 quoted errors**{flagged}. For the rest, "
-            f"the error divided by the quoted error has rms {rms['z_t0']:.2f} for T0, {rms['z_period']:.2f} for P and "
+            f"the error divided by the quoted error has rms {rms['z_t0']:.2f} for T0, "
+            f"{rms['z_period']:.2f} for P and "
             f"{rms['z_2030']:.2f} for the 2030 prediction (ideal: 1); the 68th percentiles, "
             f"outliers included, are {p68['z_t0']:.2f}, {p68['z_period']:.2f} and "
             f"{p68['z_2030']:.2f}.")
