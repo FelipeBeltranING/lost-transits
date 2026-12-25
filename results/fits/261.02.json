@@ -1,0 +1,39 @@
+{
+ "toi": "261.02",
+ "tid": 63898957,
+ "seed": {
+  "t0": 1389.7271850001998,
+  "period": 13.0393586,
+  "sig_t0": 0.003037,
+  "sig_p": 0.0043165
+ },
+ "sectors": {
+  "3": [
+   "SPOC",
+   120
+  ],
+  "30": [
+   "SPOC",
+   120
+  ],
+  "107": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 13.033828054724713,
+  "t0": 1389.7271850001998,
+  "snr": 9.917512261085234,
+  "snr_any_phase": 11.122680313320865,
+  "snr_second_period": 8.746407644890029,
+  "delta_chi2_second": 21.857402758185202,
+  "at_grid_edge": false,
+  "n_periods": 601,
+  "period_half_range": 0.034532,
+  "second_period": 13.018734274910907
+ },
+ "snr_inverted": 4.10650595849567,
+ "status": "phase_conflict"
+}

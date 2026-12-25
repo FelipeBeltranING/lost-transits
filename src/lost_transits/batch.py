@@ -26,6 +26,12 @@ def load_tables():
     return table, ranked
 
 
+def job_rows(table, toi):
+    """The row of one TOI and the rows of its star: all a worker needs, and cheap to send."""
+    r = table[table.toi == toi].iloc[0]
+    return r, table[table.tid == r.tid]
+
+
 def fit_ranks(first, last, workers=8, redo=False, out=FITS):
     table, ranked = load_tables()
     todo = ranked[ranked["rank"].between(first, last)]
@@ -35,10 +41,10 @@ def fit_ranks(first, last, workers=8, redo=False, out=FITS):
         f = done / f"{r.toi}.json"
         if not redo and f.exists() and json.loads(f.read_text())["status"] != "error":
             continue
-        rows.append(table[table.toi == r.toi].iloc[0])
+        rows.append(job_rows(table, r.toi))
     print(f"ranks {first}-{last}: {len(todo)} objects, {len(rows)} to do", flush=True)
     with ProcessPoolExecutor(workers) as ex:
-        jobs = {ex.submit(_job, (r, table, out)): r.toi for r in rows}
+        jobs = {ex.submit(_job, (r, star, out)): r.toi for r, star in rows}
         for k, j in enumerate(as_completed(jobs), 1):
             o = j.result()
             f, h = o.get("fit", {}), o.get("search", {})
@@ -72,7 +78,7 @@ def null_test(first, last, workers=8):
     """Distribution of the best SNR where there is no planet: checks the detection threshold."""
     table, ranked = load_tables()
     tois = ranked[ranked["rank"].between(first, last)].toi
-    rows = [(table[table.toi == t].iloc[0], table) for t in tois]
+    rows = [job_rows(table, t) for t in tois]
     with ProcessPoolExecutor(workers) as ex:
         res = list(ex.map(_null_job, rows))
     d = pd.DataFrame([(t, s) for t, v in res for s in v], columns=["toi", "snr"])
@@ -93,7 +99,7 @@ def catalog(out=FITS):
         o = json.loads(f.read_text())
         q, h = o.get("fit") or {}, o.get("search") or {}
         ok = o["status"] == "recovered"
-        z = (q["period"] - o["seed"]["period"]) / o["seed"]["sig_p"] if q else np.nan
+        z = (q["period"] - o["seed"]["period"]) / o["seed"]["sig_p"] if "period" in q else None
         last = max((int(s) for s in o.get("sectors", {}) if int(s) < 1000), default=np.nan)
         w = {"toi": o["toi"], "status": o["status"], "search_snr": h.get("snr"),
              "delta_chi2_second_period": h.get("delta_chi2_second"),

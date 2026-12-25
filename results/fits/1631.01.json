@@ -1,0 +1,51 @@
+{
+ "toi": "1631.01",
+ "tid": 29054413,
+ "seed": {
+  "t0": 1795.5115020000376,
+  "period": 15.2521892,
+  "sig_t0": 0.002333,
+  "sig_p": 0.0016144
+ },
+ "sectors": {
+  "18": [
+   "SPOC",
+   120
+  ],
+  "42": [
+   "TESS-SPOC",
+   600
+  ],
+  "43": [
+   "TESS-SPOC",
+   600
+  ],
+  "44": [
+   "SPOC",
+   120
+  ],
+  "70": [
+   "SPOC",
+   120
+  ],
+  "71": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 15.25774173268769,
+  "t0": 1795.4974783403568,
+  "snr": 5.663910531347648,
+  "snr_any_phase": 5.663910531347648,
+  "snr_second_period": 5.193016162651761,
+  "delta_chi2_second": 5.112465641548379,
+  "at_grid_edge": false,
+  "n_periods": 355,
+  "period_half_range": 0.0129152,
+  "second_period": 15.25014353006243
+ },
+ "snr_inverted": 2.4893476760022737,
+ "status": "not_recovered"
+}

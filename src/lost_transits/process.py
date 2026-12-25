@@ -73,10 +73,12 @@ def process(r, table, seed=None, sampler=True):
     if not sampler:
         return {**out, "status": "searched"}
     rng = np.random.default_rng(zlib.crc32(str(r.toi).encode()))
-    res, x, _, _ = fit.run(data, h, dur, depth, others, rng)
+    res, x, _, _ = fit.run(data, h, dur, depth, others, rng, screen=lambda c: judge(
+        h, {**c, "converged": True}) == "recovered")
     out["fit"] = res
     out["status"] = judge(h, res)
-    out["_samples"] = x[:: max(len(x) // 4000, 1)]
+    if x is not None:
+        out["_samples"] = x[:: max(len(x) // 4000, 1)]
     return out
 
 

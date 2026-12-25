@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from . import fit, lightcurves, recover
-from .batch import load_tables
+from .batch import job_rows, load_tables
 from .process import companions, judge, row_seed
 
 
@@ -66,7 +66,10 @@ def _job(a):
         w |= {"search_snr": h["snr"], "delta_chi2_second": h["delta_chi2_second"]}
         if h["snr"] < recover.MIN_SNR:
             return {**w, "outcome": "missed"}
-        o, _, _, _ = fit.run(data, h, dur, depth, rng=rng)
+        o, x, _, _ = fit.run(data, h, dur, depth, rng=rng, screen=lambda c: judge(
+            h, {**c, "converged": True}) == "recovered")
+        if x is None:
+            return {**w, "outcome": judge(h, o), "fit_snr": o["fit_snr"]}
         n = np.round((o["t0_bjd"] - 2457000 - tr["t0"]) / tr["period"])
         dt = o["t0_bjd"] - 2457000 - tr["t0"] - n * tr["period"]
         n30 = np.round((o["t2030_bjd"] - 2457000 - tr["t0"]) / tr["period"])
@@ -85,7 +88,7 @@ def _job(a):
 def calibrate(first=1, last=100, trials=1, workers=10, start=0, out="results/injections"):
     table, ranked = load_tables()
     tois = ranked[ranked["rank"].between(first, last)].toi
-    jobs = [(table[table.toi == t].iloc[0], table, i) for t in tois
+    jobs = [(*job_rows(table, t), i) for t in tois
             for i in range(start, start + trials)]
     with ProcessPoolExecutor(workers) as ex:
         d = pd.DataFrame(ex.map(_job, jobs))

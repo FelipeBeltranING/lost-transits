@@ -104,7 +104,7 @@ def build_parser():
     sub.add_parser("catalog", help="write catalog.csv").set_defaults(func=cmd_catalog)
     sub.add_parser("figures", help="draw every figure").set_defaults(func=cmd_figures)
     v = sub.add_parser("validate", help="refit ten planets with precise reference ephemerides")
-    v.add_argument("--extended", action="store_true", help="up to 40 further Kepler planets instead")
+    v.add_argument("--extended", action="store_true", help="further Kepler planets instead")
     v.set_defaults(func=cmd_validate)
     for q in (d, f, n, c, v):
         q.add_argument("--workers", type=int, default=8)

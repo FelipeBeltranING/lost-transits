@@ -1,0 +1,45 @@
+{
+ "toi": "518.01",
+ "tid": 264979636,
+ "seed": {
+  "t0": 1495.7902359999716,
+  "period": 17.87897,
+  "sig_t0": 0.003243,
+  "sig_p": 0.004585
+ },
+ "sectors": {
+  "7": [
+   "SPOC",
+   120
+  ],
+  "71": [
+   "SPOC",
+   120
+  ],
+  "72": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {
+  "34": {
+   "author": "SPOC",
+   "uri": "mast:TESS/product/tess2021014023720-s0034-0000000264979636-0204-s_lc.fits",
+   "error": "ValueError: non-positive median flux"
+  }
+ },
+ "search": {
+  "period": 17.876870254806388,
+  "t0": 1495.7902359999716,
+  "snr": 6.638041173107541,
+  "snr_any_phase": 6.694953110514169,
+  "snr_second_period": 5.401987976694001,
+  "delta_chi2_second": 14.882116515524395,
+  "at_grid_edge": false,
+  "n_periods": 665,
+  "period_half_range": 0.03668,
+  "second_period": 17.873333841848723
+ },
+ "snr_inverted": 4.875222215291906,
+ "status": "not_recovered"
+}

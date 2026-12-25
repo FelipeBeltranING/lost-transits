@@ -40,7 +40,7 @@ class TransitFit:
     and c, g, H are computed once. The cost no longer depends on the number of cadences.
     """
 
-    NODES_PER_DURATION = 32
+    NODES_PER_DURATION = 20
     HALF_GRID = 260
 
     def __init__(self, data, seed, dur, others=(), depth=None, skip=()):
@@ -160,14 +160,21 @@ class TransitFit:
         shift = (tc - self.tc0)[:, None] + self.n * (q[:, 1] - self.period0)[:, None]
         d = self.nodes - shift[:, :, None]
         half = self.exp[:, None] / 2
-        row = np.arange(len(q))[:, None, None]
+        row = (np.arange(len(q)) * cum.shape[1])[:, None, None]
+        flat = cum.ravel()
 
         def at(z):
             u = np.abs(z) / dx
-            j = np.minimum(u.astype(np.int64), last)
-            v = cum[row, j]
-            return np.copysign(v + (u - j) * (cum[row, j + 1] - v), z)
-        return (at(d + half) - at(d - half)) / (2 * half)
+            j = np.minimum(u.astype(np.int32), last)
+            u -= j
+            j = j + row
+            v = flat.take(j)
+            v += u * (flat.take(j + 1) - v)
+            return np.copysign(v, z, out=v)
+        out = at(d + half)
+        out -= at(d - half)
+        out /= 2 * half
+        return out
 
     def chi2_groups(self, q, tc=None):
         mu = self.model(q, tc)
@@ -253,7 +260,7 @@ class TransitFit:
         """n_tau autocorrelation times for tc and P (published), half as many for the rest."""
         return steps > n_tau * tau[:2].max() and steps > 0.5 * n_tau * tau.max()
 
-    def sample(self, p, rng, walkers=28, block=500, max_steps=12000, n_tau=50):
+    def sample(self, p, rng, walkers=20, block=500, max_steps=12000, n_tau=50):
         """Two independent ensembles, extended together until both are long enough."""
         import emcee
         s = np.array([self.dur0 / 200, self.dur0 / 200 / self.span, 0.01 * p[2],
@@ -345,8 +352,12 @@ def rephase_chi2(oc):
     return {"chi2": c, "dof": dof, "p": float(chi2dist.sf(c, dof))}
 
 
-def run(data, seed, dur, depth, others=(), rng=None):
-    """Fit one planet. Returns (summary dict, posterior samples, fit object, best point)."""
+def run(data, seed, dur, depth, others=(), rng=None, screen=None):
+    """Fit one planet. Returns (summary dict, posterior samples, fit object, best point).
+
+    screen: optional function of the diagnostics known before sampling; when it returns False
+    the object is going to be rejected anyway, and the chains are skipped (samples are None).
+    """
     rng = rng or np.random.default_rng(1)
     fit = TransitFit(data, seed, dur, others, depth)
     p, skip = fit.optimise(depth), set()
@@ -357,9 +368,14 @@ def run(data, seed, dur, depth, others=(), rng=None):
         skip |= new
         fit = TransitFit(data, seed, dur, others, depth, skip)
         p = fit.optimise(depth)
+    checks = {"fit_snr": float(np.sqrt(max(fit.flat.sum() - fit.chi2_groups(p)[0].sum(), 0))),
+              "n_transits": fit.n_transits, "n_sectors": fit.n_sectors,
+              "n_windows": fit.n_windows, "n_windows_rejected": len(skip), **fit.consistency(p)}
+    if screen is not None and not screen(checks):
+        return {**checks, "sampled": False, "converged": False}, None, fit, p
     x, info = fit.sample(p, rng)
     med, sd = np.median(x, axis=0), x.std(axis=0, ddof=1)
-    c, null = fit.chi2_groups(p)[0], fit.flat
+    c = fit.chi2_groups(p)[0]
     dof = fit.n_points - 2 * fit.n_windows - 7
     oc = fit.timing_by_sector(p)
     lin = rephase_chi2(oc)
@@ -377,11 +393,8 @@ def run(data, seed, dur, depth, others=(), rng=None):
         "duration_err_h": float(np.exp(x[:, 4]).std() * 24),
         "t2030_bjd": float(btjd_to_bjd(np.median(t30))),
         "sigma_t2030": float(t30.std(ddof=1) * inflate), "error_inflation": inflate,
-        "fit_snr": float(np.sqrt(max(null.sum() - c.sum(), 0))),
         "chi2_red": float(c.sum() / dof), "n_points": fit.n_points,
-        "n_transits": fit.n_transits, "n_sectors": fit.n_sectors,
-        "n_windows": fit.n_windows, "n_windows_rejected": len(skip), **fit.consistency(p),
-        "linearity": lin, "sector_oc": oc, **info,
+        **checks, "sampled": True, "linearity": lin, "sector_oc": oc, **info,
     }
     out["loss_ratio_new"] = out["sigma_t2030"] / (out["duration_h"] / 48)
     return out, x, fit, p
