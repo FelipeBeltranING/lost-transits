@@ -45,6 +45,7 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 
 ## Incidents
 - The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.
-- Worker pools were killed twice, probably for lack of memory. The runner now restarts them.
+- Two worker pools died: one through a time limit of ours, one probably for lack of memory. The
+  runner now restarts them.
 - Some QLP sectors have no good cadences or a non-positive median flux; they are listed per object.
 - MAST offers a SPOC product labelled sector 1751 (January 2026). It holds normal data and is used.

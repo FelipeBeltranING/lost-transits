@@ -49,8 +49,8 @@ def calibration_text(s, name):
                    f"set aside {s['flagged']} accepted objects in all)")
     return (f"{name}: {n} injections, {rec} accepted, "
             f"**{s['wrong_period_among_recovered']} with a wrong period**{flagged}. "
-            f"Pulls (error divided by quoted error) should have rms 1: T0 {a['z_t0']['rms']:.2f}, P "
-            f"{a['z_period']['rms']:.2f}, 2030 prediction {a['z_2030']['rms']:.2f}; the "
+            f"Pulls (error divided by quoted error) should have rms 1: T0 "
+            f"{a['z_t0']['rms']:.2f}, P {a['z_period']['rms']:.2f}, 2030 prediction {a['z_2030']['rms']:.2f}; the "
             f"68th percentiles of their absolute values are {a['z_t0']['p68_abs']:.2f}, "
             f"{a['z_period']['p68_abs']:.2f} and {a['z_2030']['p68_abs']:.2f}.")
 

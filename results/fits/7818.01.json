@@ -1,0 +1,90 @@
+{
+ "toi": "7818.01",
+ "tid": 51217656,
+ "seed": {
+  "t0": 3826.4227499999106,
+  "period": 3.0448758,
+  "sig_t0": 0.00544,
+  "sig_p": 0.0007241
+ },
+ "sectors": {
+  "91": [
+   "QLP",
+   200
+  ],
+  "92": [
+   "QLP",
+   200
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 3.0441746969046353,
+  "t0": 3826.4227499999106,
+  "snr": 8.908300679737504,
+  "snr_any_phase": 8.908300679737504,
+  "snr_second_period": 0.0,
+  "delta_chi2_second": 79.35782100061168,
+  "at_grid_edge": false,
+  "n_periods": 19,
+  "period_half_range": 0.0057928,
+  "second_period": null
+ },
+ "snr_inverted": 2.160297746584331,
+ "fit": {
+  "period": 3.0453841690540693,
+  "period_err": 0.0007802190223608742,
+  "t0_bjd": 2460802.063539714,
+  "t0_err": 0.004136049607667481,
+  "cov_t0_period": -1.2045064471464218e-06,
+  "rp_rs": 0.1289420118000906,
+  "rp_rs_err": 0.016711298940323444,
+  "b": 0.4571763400195527,
+  "duration_h": 2.6468710179326447,
+  "duration_err_h": 0.31398459389464284,
+  "t2030_bjd": 2462504.433113485,
+  "sigma_t2030": 0.4346155669065558,
+  "error_inflation": 1.0,
+  "chi2_red": 0.6134013002944394,
+  "n_points": 1691,
+  "fit_snr": 7.264564011478394,
+  "n_transits": 14,
+  "n_sectors": 2,
+  "n_windows": 14,
+  "n_windows_rejected": 2,
+  "snr_without_strongest": 6.643132556376895,
+  "depth_chi2": 7.17903261660528,
+  "depth_dof": 13,
+  "depth_p": 0.8926909149027143,
+  "sampled": true,
+  "linearity": null,
+  "sector_oc": [
+   {
+    "sector": 91,
+    "epoch": -4.166666666666667,
+    "oc": 0.0008726157366530877,
+    "err": 0.0036358989027212,
+    "snr": 5.008551062792354,
+    "edge": false
+   },
+   {
+    "sector": 92,
+    "epoch": 4.5,
+    "oc": -0.0010665303447982208,
+    "err": 0.003926770814938887,
+    "snr": 5.274143214889573,
+    "edge": false
+   }
+  ],
+  "steps": 2500,
+  "tau_max": 48.92610573688992,
+  "tau_timing": 42.907321195523316,
+  "rhat_max": 1.0042490562459094,
+  "rhat_timing": 1.0028057236226309,
+  "acceptance": 0.24781999999999998,
+  "ess_timing": 1747.9534473437375,
+  "converged": true,
+  "loss_ratio_new": 7.881588135642787
+ },
+ "status": "recovered"
+}
