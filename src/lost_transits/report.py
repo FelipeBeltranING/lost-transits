@@ -56,9 +56,9 @@ def calibration_text(d, name):
     p68 = {c: float(np.percentile(g[c].abs(), 68.3)) for c in rms}
     failed = int((d.outcome == "error").sum())
     failed = f" ({failed} could not be run)" if failed else ""
-    return (f"{name}: {len(d)} injections{failed}, {len(g)} accepted, **{int(out.sum())} wrong by more "
-            f"than 5 quoted errors**{flagged}. For the rest, the error divided by the quoted error "
-            f"has rms {rms['z_t0']:.2f} for T0, {rms['z_period']:.2f} for P and "
+    return (f"{name}: {len(d)} injections{failed}, {len(g)} accepted, "
+            f"**{int(out.sum())} wrong by more than 5 quoted errors**{flagged}. For the rest, "
+            f"the error divided by the quoted error has rms {rms['z_t0']:.2f} for T0, {rms['z_period']:.2f} for P and "
             f"{rms['z_2030']:.2f} for the 2030 prediction (ideal: 1); the 68th percentiles, "
             f"outliers included, are {p68['z_t0']:.2f}, {p68['z_period']:.2f} and "
             f"{p68['z_2030']:.2f}.")
