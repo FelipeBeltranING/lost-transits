@@ -15,6 +15,10 @@ What was opened and how far it was read. Only these sources are cited in the rep
 | Guerrero et al. 2021, arXiv:2103.12538 | abstract | TOI catalogue of the prime mission |
 | Foreman-Mackey et al. 2013, arXiv:1202.3665 | abstract | emcee |
 | Kreidberg 2015, arXiv:1507.08285 | abstract | batman |
+| Thygesen et al. 2024, arXiv:2409.07019 | abstract | K2-2 b recovered about 40 sigma from the discovery ephemeris |
+| Cooke et al. 2020, arXiv:2011.05832 | abstract | Period aliases of planets with one transit in each of two TESS campaigns, 38 on average |
+| Tschudi 2026, arXiv:2607.23781 | abstract, passages on ephemerides | Uniform search and vetting of 461 M-dwarf TOI hosts |
+| Nabbie et al. 2026, arXiv:2606.17218 | abstract | TTV catalogue of 175 multi-TOI systems, 20 with significant TTVs |
 
 Holczer et al. 2016 is used as a reference ephemeris through the archive table; the paper itself
 was not opened.

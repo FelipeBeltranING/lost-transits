@@ -89,7 +89,7 @@ object stays in the top 100. {unranked} lost objects have no usable radius and a
 scanned over phase. A signal counts if its epoch agrees with the catalogue T0, its signal-to-noise is
 at least 7, and it beats every separate period by at least 25 in chi-square.
 
-**Fit.** batman model with free mid-time, period, radius ratio, impact parameter, duration and two
+**Fit.** `batman` model with free mid-time, period, radius ratio, impact parameter, duration and two
 limb-darkening parameters; circular orbit; a constant and a slope per transit marginalised
 analytically; noise per sector scaled by its excess at the transit time scale. The reference epoch is
 the centre of the data, which removes most of the T0-P correlation; the remaining covariance is
@@ -191,6 +191,13 @@ sectors where the phase is well known, and none shows more than 2.
 - **Refitting TESS light curves for timing.** Ivshina & Winn (2022) did it for hundreds of hot Jupiters, and
   Shan et al. (2023) showed that some TOI ephemerides are offset by more than their errors.
 
+- **Losing and finding a planet.** Thygesen et al. (2024) recovered K2-2 b, about 40 sigma away from its discovery ephemeris.
+- **Period aliases after long gaps**, the cause of our largest "observe" group, were studied by Cooke et al. (2020), who
+  simulated planets with one transit in each of two TESS campaigns.
+- **Uniform reprocessing of TOIs.** Tschudi (2026) searched and vetted 461 M-dwarf TOI hosts with all their data, with stricter
+  false-positive tests than ours. Nabbie et al. (2026) catalogued timing variations in 175 multi-TOI systems; planets in such
+  systems may not follow our linear ephemerides.
+
 **What this work adds:** the state of the whole TOI list in the {date} snapshot; the separation between objects
 that are lost and objects that are only out of date in one table; refitted ephemerides with covariances and
 injection-tested errors for objects that are mostly unconfirmed candidates, outside the scope of the projects
@@ -211,6 +218,7 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 {refute_text}
 ## References
 
+- Cooke, B. F., et al. 2020, arXiv:2011.05832 (abstract read)
 - Dragomir, D., et al. 2019, arXiv:1906.02197
 - Edwards, B., et al. 2020, arXiv:2005.01684
 - Foreman-Mackey, D., et al. 2013, arXiv:1202.3665 (emcee)
@@ -218,7 +226,10 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 - Ivshina, E. S., & Winn, J. N. 2022, arXiv:2202.03401
 - Kokori, A., et al. 2021, arXiv:2110.13863; 2022, arXiv:2209.09673; 2025, arXiv:2511.14407
 - Kreidberg, L. 2015, arXiv:1507.08285 (batman)
+- Nabbie, E., et al. 2026, arXiv:2606.17218 (abstract read)
 - Shan, S.-S., et al. 2023, ApJS, 264, 37, arXiv:2111.06678
+- Thygesen, E., et al. 2024, arXiv:2409.07019 (abstract read)
+- Tschudi, Y. 2026, arXiv:2607.23781 (abstract and passages on ephemerides read)
 - Zellem, R. T., et al. 2020, PASP, 132, 054401, arXiv:2003.09046
 
 Holczer et al. (2016) and Chachan et al. (2019) are cited only as sources of ephemerides in the archive's
