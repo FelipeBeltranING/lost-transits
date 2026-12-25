@@ -1,0 +1,60 @@
+{
+ "toi": "5085.01",
+ "tid": 6785559,
+ "seed": {
+  "t0": 2546.925741000101,
+  "period": 4.5117148,
+  "sig_t0": 0.016328,
+  "sig_p": 0.0013546
+ },
+ "sectors": {
+  "43": [
+   "TESS-SPOC",
+   600
+  ],
+  "44": [
+   "TESS-SPOC",
+   600
+  ],
+  "45": [
+   "TESS-SPOC",
+   600
+  ],
+  "71": [
+   "SPOC",
+   120
+  ],
+  "1751": [
+   "TESS-SPOC",
+   200
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 4.508031374099419,
+  "t0": 2546.8792664498524,
+  "snr": 9.813636098545487,
+  "snr_any_phase": 9.813636098545487,
+  "snr_second_period": 9.143694448125258,
+  "delta_chi2_second": 12.700305313998427,
+  "at_grid_edge": false,
+  "n_periods": 313,
+  "period_half_range": 0.0108368,
+  "second_period": 4.511089312582921
+ },
+ "snr_inverted": 4.318801747106755,
+ "fit": {
+  "fit_snr": 9.926564145229296,
+  "n_transits": 24,
+  "n_sectors": 5,
+  "n_windows": 24,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 9.191543682802383,
+  "depth_chi2": 72.8221849270993,
+  "depth_dof": 23,
+  "depth_p": 4.425010858018023e-07,
+  "sampled": false,
+  "converged": false
+ },
+ "status": "ambiguous_period"
+}

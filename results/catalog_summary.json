@@ -1,0 +1,20 @@
+{
+  "processed": 146,
+  "status": {
+    "not_processed": 1096,
+    "recovered": 96,
+    "ambiguous_period": 22,
+    "not_recovered": 15,
+    "not_converged": 7,
+    "phase_conflict": 4,
+    "inconsistent_signal": 1,
+    "weak_fit": 1
+  },
+  "action": {
+    "not_processed": 876,
+    "use_published_ephemeris": 229,
+    "use_new_ephemeris": 81,
+    "observe": 38,
+    "review_first": 18
+  }
+}

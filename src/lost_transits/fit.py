@@ -11,6 +11,7 @@ from scipy.stats import chi2 as chi2dist
 
 from .timesys import TARGET_BJD, bjd_to_btjd, btjd_to_bjd
 
+MIN_SECTOR_SNR = 4.0  # below this a per-sector time is not Gaussian and is ignored
 NAMES = ("tc", "period", "k", "b", "logdur", "q1", "q2")
 
 
@@ -342,7 +343,7 @@ def _weighted_median(x, w):
 
 def rephase_chi2(oc):
     """Chi-square of the per-sector offsets around their best straight line."""
-    u = [o for o in oc if o["snr"] > 5 and not o["edge"]]
+    u = [o for o in oc if o["snr"] > MIN_SECTOR_SNR and not o["edge"]]
     if len(u) < 3:
         return None
     e, y, s = (np.array([o[k] for o in u]) for k in ("epoch", "oc", "err"))
@@ -350,6 +351,11 @@ def rephase_chi2(oc):
     r = y / s - a @ np.linalg.lstsq(a, y / s, rcond=None)[0]
     c, dof = float(r @ r), len(u) - 2
     return {"chi2": c, "dof": dof, "p": float(chi2dist.sf(c, dof))}
+
+
+def error_inflation(lin):
+    """Factor for the timing errors when sectors scatter around the line more than expected."""
+    return float(np.sqrt(lin["chi2"] / lin["dof"])) if lin and lin["p"] < 0.01 else 1.0
 
 
 def run(data, seed, dur, depth, others=(), rng=None, screen=None):
@@ -381,9 +387,7 @@ def run(data, seed, dur, depth, others=(), rng=None, screen=None):
     lin = rephase_chi2(oc)
     n30 = np.ceil((bjd_to_btjd(TARGET_BJD) - med[0]) / med[1])
     t30 = x[:, 0] + n30 * x[:, 1]
-    inflate = 1.0
-    if lin and lin["p"] < 0.01:  # sectors disagree with a line by more than their errors
-        inflate = float(np.sqrt(lin["chi2"] / lin["dof"]))
+    inflate = error_inflation(lin)
     out = {
         "period": float(med[1]), "period_err": float(sd[1] * inflate),
         "t0_bjd": float(btjd_to_bjd(med[0])), "t0_err": float(sd[0] * inflate),

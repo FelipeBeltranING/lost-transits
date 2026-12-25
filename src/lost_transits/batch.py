@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from . import lightcurves, propagate, recover
-from .process import companions, row_seed, safe_process
+from .process import companions, reassess, row_seed, safe_process
 
 FITS = "results/fits"
 
@@ -96,7 +96,7 @@ def catalog(out=FITS):
     _, ranked = load_tables()
     rows = []
     for f in sorted(Path(out).glob("*.json")):
-        o = json.loads(f.read_text())
+        o = reassess(json.loads(f.read_text()))
         q, h = o.get("fit") or {}, o.get("search") or {}
         ok = o["status"] == "recovered"
         z = (q["period"] - o["seed"]["period"]) / o["seed"]["sig_p"] if "period" in q else None
@@ -108,7 +108,8 @@ def catalog(out=FITS):
         # corrected ephemerides are published only for accepted solutions
         for c in ("period", "period_err", "t0_bjd", "t0_err", "cov_t0_period", "t2030_bjd",
                   "sigma_t2030", "loss_ratio_new", "rp_rs", "rp_rs_err", "duration_h", "fit_snr",
-                  "n_transits", "steps", "tau_max", "rhat_max", "acceptance", "error_inflation"):
+                  "n_transits", "steps", "tau_max", "rhat_max", "acceptance", "error_inflation",
+                  "snr_without_strongest", "depth_p", "n_windows_rejected"):
             w["new_" + c if c in ("period", "period_err", "t0_bjd", "t0_err") else c] = (
                 q.get(c) if ok else None)
         w["period_shift_sigma"] = z if ok else None
@@ -125,12 +126,13 @@ def catalog(out=FITS):
     c["status"] = c.status.fillna("not_processed")
     fixed = (c.status == "recovered") & (c.loss_ratio_new <= 1)
     published = c.lit_loss_ratio <= 1
-    # no significant signal in the TESS data: check it is real before spending telescope time
+    # signal absent, contradictory or swamped by stellar activity in the TESS data: a person
+    # should look before telescope time is spent
     unseen = c.status.isin(["not_recovered", "phase_conflict", "weak_fit",
                             "inconsistent_signal"])
     c["action"] = np.select(
         [fixed, published, c.status == "not_processed", unseen],
-        ["use_new_ephemeris", "use_published_ephemeris", "not_processed", "vet_signal_first"],
+        ["use_new_ephemeris", "use_published_ephemeris", "not_processed", "review_first"],
         "observe")
     c["observe_order"] = c["rank"].where(c.action == "observe").rank()
     front = ["rank", "toi", "tid", "tfopwg_disp", "action", "observe_order", "status", "score",

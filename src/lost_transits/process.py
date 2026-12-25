@@ -50,6 +50,25 @@ def judge(h, res):
     return "recovered" if res["converged"] else "not_converged"
 
 
+def reassess(o):
+    """Apply the current acceptance rules to a stored result, without refitting.
+
+    Keeps results written by earlier runs consistent with the code: status, sector
+    linearity and error inflation are recomputed from the stored diagnostics.
+    """
+    q = o.get("fit")
+    if not q or "period" not in q:
+        return o
+    lin = fit.rephase_chi2(q["sector_oc"])
+    new = fit.error_inflation(lin)
+    f = new / q["error_inflation"]
+    q |= {"linearity": lin, "error_inflation": new}
+    for c in ("period_err", "t0_err", "sigma_t2030", "loss_ratio_new"):
+        q[c] *= f
+    q["cov_t0_period"] *= f**2
+    return {**o, "status": judge(o["search"], q)}
+
+
 def process(r, table, seed=None, sampler=True):
     """r: row with catalogue columns; seed: optional replacement starting ephemeris."""
     seed = seed or row_seed(r)

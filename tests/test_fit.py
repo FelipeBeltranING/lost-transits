@@ -96,3 +96,12 @@ def test_artefact_window_is_rejected_and_transits_kept():
     f = fit.TransitFit(d, {"t0": T0, "period": P}, DUR, depth=K**2)
     p = np.array([f.tc0, P, K, 0.3, np.log(DUR), 0.3, 0.35])
     assert [k[1] for k in f.bad_windows(p)] == [int(n)]
+
+
+def test_scattered_sectors_inflate_the_errors():
+    oc = [{"epoch": e, "oc": y, "err": 0.001, "snr": 8.0, "edge": False}
+          for e, y in ((0, 0.0), (10, 0.008), (20, -0.008), (30, 0.0))]
+    assert fit.error_inflation(fit.rephase_chi2(oc)) > 5
+    for o in oc:
+        o["oc"] = 0.001 + 2e-5 * o["epoch"]  # a straight line only means another P and T0
+    assert fit.error_inflation(fit.rephase_chi2(oc)) == 1.0
