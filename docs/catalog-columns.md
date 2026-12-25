@@ -1,0 +1,30 @@
+# Columns of catalog.csv
+
+One row per ranked lost object. Times are BJD_TDB in days. Empty cells mean "not available", never zero.
+Corrected ephemerides are given only when `status` is `recovered`.
+
+| Column | Meaning |
+|---|---|
+| `rank`, `score`, `s_*` | Priority, total score and its four components (0 to 1) |
+| `top100_frequency` | Fraction of 5,000 random weightings in which the object stays in the top 100 |
+| `toi`, `tid`, `ctoi_alias`, `tfopwg_disp` | TOI number, TIC number, alias and disposition (PC, APC, CP, KP) |
+| `action`, `observe_order` | What to do, and the order among the objects that need observations |
+| `status` | Outcome of the refit; see Section 5.3 of the report |
+| `flags` | `missing_transits`, `odd_even_depths`, `nonlinear_times`, `ttv` (archive flag), `published_conflict` |
+| `loss_ratio` | sigma_T / (duration/2) on 2030-01-01 from the TOI table; lost above 1 |
+| `loss_ratio_new`, `loss_ratio_safe` | The same after the refit, and with errors 1.4 times larger |
+| `newly_rescued` | Safe with our ephemeris and without a usable published one |
+| `pl_*`, `st_tmag`, `ra`, `dec`, `rowupdate` | Values of the TOI table (days, BJD, hours, ppm, Earth radii, magnitudes, degrees) |
+| `sig_p`, `sig_t0` | Errors of the TOI table, days; the larger of the two sides |
+| `n_orbits`, `sigma_t_days`, `half_duration_days`, `phase_unconstrained` | Propagation to 2030; the last is true when sigma_T exceeds half a period |
+| `new_period`, `new_t0_bjd`, `*_err`, `cov_t0_period` | Refitted linear ephemeris, 1-sigma errors, covariance in days squared |
+| `t2030_bjd`, `sigma_t2030` | First transit at or after 2030-01-01 and its error in days, covariance included |
+| `shift_2030_h` | Refitted minus catalogue prediction in 2030, hours |
+| `period_shift_sigma` | (New minus catalogue period) / catalogue error |
+| `lit_*` | Published ephemeris with the smallest 2030 error: planet, reference, period, epoch, 2030 prediction, error, ratio, conflict and TTV marks |
+| `search_snr`, `delta_chi2_second_period` | Box search: signal-to-noise and margin over the next separate period |
+| `n_sectors_available`, `last_sector`, `n_sectors_failed` | Data used; failed sectors had no usable cadences |
+| `rp_rs`, `duration_h`, `fit_snr`, `n_transits` | Fit results. The radius ratio is unreliable for grazing solutions |
+| `steps`, `tau_max`, `rhat_max`, `acceptance`, `shape_converged` | Chain diagnostics. When `shape_converged` is false only the timing met the full criteria |
+| `error_inflation` | Factor already applied to the errors because sectors scatter around a line |
+| `snr_without_strongest`, `depth_p`, `n_windows_rejected`, `linearity_p`, `odd_even_z` | Consistency checks |

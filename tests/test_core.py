@@ -91,7 +91,8 @@ def test_scores_are_bounded_and_weights_normalised():
 
 
 def test_literature_match_needs_same_star_and_period(tmp_path):
-    base = dict(pl_name="x b", tic_id="TIC 1", pl_refname="A", ttv_flag=0, pl_orbper=10.0, pl_orbpererr1=1e-6,
+    base = dict(pl_name="x b", tic_id="TIC 1", pl_refname="A", ttv_flag=0,
+                pl_orbper=10.0, pl_orbpererr1=1e-6,
                 pl_orbpererr2=-1e-6, pl_tranmid=2458500.0, pl_tranmiderr1=1e-4,
                 pl_tranmiderr2=-1e-4)
     pd.DataFrame([base, {**base, "pl_name": "x c", "pl_orbper": 20.0}]).to_csv(

@@ -1,23 +1,23 @@
 {
-  "processed": 391,
+  "processed": 473,
   "status": {
-    "not_processed": 851,
-    "recovered": 307,
-    "ambiguous_period": 37,
-    "not_recovered": 22,
-    "not_converged": 8,
-    "phase_conflict": 6,
-    "inconsistent_signal": 6,
+    "not_processed": 769,
+    "recovered": 380,
+    "ambiguous_period": 40,
+    "not_recovered": 25,
+    "not_converged": 9,
+    "phase_conflict": 7,
+    "inconsistent_signal": 7,
     "weak_fit": 5
   },
   "action": {
-    "not_processed": 689,
-    "use_new_ephemeris": 249,
-    "use_published_ephemeris": 175,
-    "observe": 68,
-    "review_first": 61
+    "not_processed": 612,
+    "use_new_ephemeris": 303,
+    "use_published_ephemeris": 172,
+    "observe": 88,
+    "review_first": 67
   },
-  "newly_rescued": 207,
+  "newly_rescued": 258,
   "flags": {
     "published_conflict": 28,
     "ttv": 16,

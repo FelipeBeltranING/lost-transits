@@ -10,10 +10,11 @@ data, **{lost_clean} ({lost_pct}%) will have a 1-sigma mid-transit uncertainty l
 their transit duration**; {unusable} more cannot be evaluated and {suspect} have implausible inputs. We
 rank {ranked} of the lost objects by urgency, planet radius, stellar brightness and transit
 depth, and refit every TESS sector available for {processed} of them. The refit recovers
-{recovered} ephemerides, and {fixed} of those are no longer lost. Together with ephemerides
-already published elsewhere, **{resolved} objects need a catalogue update and no telescope time**,
-{observe} still need new observations, and {review} show no consistent transit in the TESS data and
-should be examined by hand first. Neither the loss criterion nor the propagation is new (Sec. 7).
+{recovered} ephemerides. After widening the errors by 1.4 and removing doubtful cases, {use_new} of them are
+safe for 2030, and {rescued} of those had no usable published ephemeris. Adding {use_published} objects
+already solved in the literature, **{resolved} objects need a catalogue update and no telescope time**.
+{observe} still need new observations, and {review} have no clean linear signal in the TESS data, or known timing variations,
+and should be examined by hand first. Neither the loss criterion nor the propagation is new (Sec. 7).
 
 ## 1. Data
 
@@ -44,7 +45,8 @@ correlation. The result is therefore insensitive to it.
 
 "Lost" is a 1-sigma statement. At the threshold the transit still has a 68% chance of falling within half a
 duration of the prediction. {phase_unc} objects are lost in the strong sense: sigma_T exceeds half a period, so
-the phase is unknown.
+the phase is unknown. If all errors are Gaussian, about {miss} of the {lost_clean} will really miss by more than half a
+duration.
 
 | Disposition | Clean | Lost | Fraction |
 |---|---|---|---|
@@ -59,8 +61,10 @@ would be lost): {suspect_reasons}. One object may have several reasons. They are
 ## 3. Is it lost, or only out of date in one table?
 
 {lit_has} of the {ranked} ranked objects have a published ephemeris with errors in the `ps` table (same star, period
-within 1%). With the best of them, **{lit_ok} are not lost**. This says nothing about the
-accuracy of those errors, only about their size.
+within 1%; rows credited to ExoFOP repeat the TOI list and are left out). With the smallest published error, {lit_ok}
+are not lost. A small error is not proof of a good ephemeris: in {lit_conflict} of these the published values disagree
+with each other in 2030, or with the TOI epoch, by more than half a transit, and some planets have known timing variations. **{lit_use}
+objects are uncontested.**
 
 ## 4. Priority
 
@@ -92,11 +96,14 @@ the centre of the data, which removes most of the T0-P correlation; the remainin
 published and included in the 2030 error.
 
 **Sampling.** Two independent emcee ensembles, extended until the chains exceed 50 autocorrelation times for
-T0 and P and 25 for the rest, split R-hat below 1.02, and acceptance between 0.1 and 0.8.
+T0 and P and 25 for the rest, split R-hat below 1.02, and acceptance between 0.1 and 0.8. When only
+shape parameters fall short, the timing is accepted if its own R-hat is below 1.01 and the others are below 1.1.
 
 **Rejections.** Windows with a poor fit or outlying depth are dropped. An object is not accepted if removing its
 strongest transit leaves a signal-to-noise below 4 or if transit depths disagree (p < 0.001). If
-sectors scatter around a straight line (p < 0.01) the errors are inflated.
+sectors scatter around a straight line (p < 0.01) the errors are inflated. Accepted solutions are then compared
+with every covered transit, including the dropped ones; absent transits, odd-even depth differences and
+strong timing scatter (p < 0.001) send the object to review.
 
 ### 5.1 Validation
 
@@ -114,8 +121,8 @@ Kepler-era value, which we cannot explain by the reference alone.
 To tell chance from a bias, we repeated the test on {kn} further Kepler planets chosen by a fixed rule. All {krec} are
 recovered; median offsets are {kmed_h} sigma (Holczer et al.) and {kmed_d} sigma (Kepler DR25), and rms
 {krms_h} and {krms_d}. There is no bias, but ten-year extrapolations scatter about 1.3 to 1.4 times more
-than quoted. Some of this belongs to the references, which disagree with each other. **A cautious
-user should multiply our errors by 1.4.**
+than quoted. Some of this belongs to the references, which disagree with each other. **The catalogue therefore gives the fitted errors, but calls an ephemeris
+safe only if it stays below the threshold with errors 1.4 times larger** (`loss_ratio_safe`).
 
 ![Validation](../figures/validation.png)
 
@@ -137,10 +144,22 @@ artefact checks above were added because of it. {calib_text}
 |---|---|---|
 {status_table}
 
-{fixed} of the {recovered} recovered objects fall below the loss threshold. The others have too short a
-baseline: TESS saw them in one sector or a few adjacent ones. The median ratio sigma_T/(duration/2) goes
+{fixed} of the {recovered} recovered objects fall below the loss threshold with the fitted errors and {fixed_safe} with
+errors 1.4 times larger. Most of the others have too short a baseline: TESS saw them in one sector or a
+few adjacent ones. {untested} accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
+tested (`linearity_p` is empty). The median ratio sigma_T/(duration/2) goes
 from {med_before} to {med_after}. The new periods differ from the catalogue by {zp_med} catalogue sigma in the median and by
-more than 3 sigma in {zp3} of {recovered} cases; for a Gaussian one expects {zp3_exp}.
+more than 3 sigma in {zp3} of {recovered} cases; for a Gaussian one expects {zp3_exp}. The 68th percentile is
+{zp68} sigma. **Catalogue period errors are therefore somewhat too small, and the headline count is probably an underestimate**:
+if all TOI errors were {zp68} times larger, {lost_scaled} objects would be lost instead of {lost_clean}.
+
+| Action in `catalog.csv` | Objects |
+|---|---|
+{action_table}
+
+| Flag | Objects |
+|---|---|
+{flag_table}
 
 ![Before and after](../figures/before_after.png)
 
@@ -150,7 +169,7 @@ Highest priorities whose ephemeris neither TESS nor the literature repairs:
 
 {observe_table}
 
-Before spending telescope time, look at the objects where the TESS data show no consistent signal. A clear
+Before spending telescope time, look at the objects where the TESS data show no clean linear signal. A clear
 example is TOI-1783.01: its catalogue depth predicts a signal-to-noise of 5 to 16 in each of 12
 sectors where the phase is well known, and none shows more than 2.
 
@@ -180,16 +199,16 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 
 ## 8. Limitations
 
-- Linear ephemerides only. Planets with transit-timing variations are flagged at best, not modelled.
+- Linear ephemerides only. Planets with known or detected transit-timing variations are flagged, not modelled.
 - Catalogue radii and depths are taken as given. Grazing solutions leave the radius ratio poorly
   constrained; use the timing, not the radii, from this catalogue.
 - Fast-rotating active stars (TOI-942, TOI-4399) defeat the simple detrending and end up under review.
-- Recovering a periodic signal does not confirm a planet: eclipsing binaries can pass.
+- Recovering a periodic signal does not confirm a planet. The odd-even test catches some eclipsing binaries, not all;
+  centroids and secondary eclipses were not examined.
 - Rejections favour purity. Some rejected objects are probably real, for example TOI-3299.01.
 - The weights and thresholds are choices, stated above and easy to change.
 
 {refute_text}
-
 ## References
 
 - Dragomir, D., et al. 2019, arXiv:1906.02197

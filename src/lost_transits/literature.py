@@ -54,11 +54,11 @@ def crossmatch(t, ps_path):
         k = np.round((r.pl_tranmid - b.pl_tranmid) / b.pl_orbper)
         err = np.sqrt(b.sig_t0**2 + (k * b.sig_p) ** 2 + r.sig_t0**2)
         clash |= _offset(r.pl_tranmid, b.pl_tranmid, b.pl_orbper) > 3 * err + half
-        rows.append((i, b.pl_name, re.sub("<[^>]+>", "", str(b.pl_refname)).strip(), b.t2030,
-                     b.sig2030, b.sig2030 / half, bool(clash), bool((g.ttv_flag == 1).any())))
-    m = pd.DataFrame(rows, columns=["i", "lit_name", "lit_reference", "lit_t2030_bjd",
-                                    "lit_sigma_t_days", "lit_loss_ratio", "lit_conflict",
-                                    "lit_ttv"])
+        rows.append((i, b.pl_name, re.sub("<[^>]+>", "", str(b.pl_refname)).strip(),
+                     b.pl_orbper, b.pl_tranmid, b.t2030, b.sig2030, b.sig2030 / half, bool(clash), bool((g.ttv_flag == 1).any())))
+    m = pd.DataFrame(rows, columns=["i", "lit_name", "lit_reference", "lit_period", "lit_t0_bjd",
+                                    "lit_t2030_bjd", "lit_sigma_t_days", "lit_loss_ratio",
+                                    "lit_conflict", "lit_ttv"])
     return t.join(m.set_index("i"))
 
 

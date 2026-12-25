@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "Which TESS planet candidates will have lost their transit ephemeris by 2030, and which should be re-observed first?"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
 authors = [{ name = "FelipeBeltranING" }]
 dependencies = [
   "numpy>=1.26", "pandas>=2.1,<3", "scipy>=1.11", "matplotlib>=3.8", "requests>=2.31",

@@ -9,11 +9,12 @@ candidates or planets (dispositions PC, APC, CP, KP) to 2030-01-01. Of the 6,575
 data, **1,331 (20.2%) will have a 1-sigma mid-transit uncertainty larger than half
 their transit duration**; 111 more cannot be evaluated and 35 have implausible inputs. We
 rank 1,242 of the lost objects by urgency, planet radius, stellar brightness and transit
-depth, and refit every TESS sector available for 219 of them. The refit recovers
-149 ephemerides, and 128 of those are no longer lost. Together with ephemerides
-already published elsewhere, **350 objects need a catalogue update and no telescope time**,
-55 still need new observations, and 24 show no consistent transit in the TESS data and
-should be examined by hand first. Neither the loss criterion nor the propagation is new (Sec. 7).
+depth, and refit every TESS sector available for 473 of them. The refit recovers
+380 ephemerides. After widening the errors by 1.4 and removing doubtful cases, 303 of them are
+safe for 2030, and 258 of those had no usable published ephemeris. Adding 172 objects
+already solved in the literature, **475 objects need a catalogue update and no telescope time**.
+88 still need new observations, and 67 have no clean linear signal in the TESS data, or known timing variations,
+and should be examined by hand first. Neither the loss criterion nor the propagation is new (Sec. 7).
 
 ## 1. Data
 
@@ -44,7 +45,8 @@ correlation. The result is therefore insensitive to it.
 
 "Lost" is a 1-sigma statement. At the threshold the transit still has a 68% chance of falling within half a
 duration of the prediction. 81 objects are lost in the strong sense: sigma_T exceeds half a period, so
-the phase is unknown.
+the phase is unknown. If all errors are Gaussian, about 1,065 of the 1,331 will really miss by more than half a
+duration.
 
 | Disposition | Clean | Lost | Fraction |
 |---|---|---|---|
@@ -61,9 +63,11 @@ would be lost): duration err exceeds value 20, duration err missing 14, t0 err e
 
 ## 3. Is it lost, or only out of date in one table?
 
-290 of the 1,242 ranked objects have a published ephemeris with errors in the `ps` table (same star, period
-within 1%). With the best of them, **255 are not lost**. This says nothing about the
-accuracy of those errors, only about their size.
+282 of the 1,242 ranked objects have a published ephemeris with errors in the `ps` table (same star, period
+within 1%; rows credited to ExoFOP repeat the TOI list and are left out). With the smallest published error, 254
+are not lost. A small error is not proof of a good ephemeris: in 26 of these the published values disagree
+with each other in 2030, or with the TOI epoch, by more than half a transit, and some planets have known timing variations. **218
+objects are uncontested.**
 
 ## 4. Priority
 
@@ -95,11 +99,14 @@ the centre of the data, which removes most of the T0-P correlation; the remainin
 published and included in the 2030 error.
 
 **Sampling.** Two independent emcee ensembles, extended until the chains exceed 50 autocorrelation times for
-T0 and P and 25 for the rest, split R-hat below 1.02, and acceptance between 0.1 and 0.8.
+T0 and P and 25 for the rest, split R-hat below 1.02, and acceptance between 0.1 and 0.8. When only
+shape parameters fall short, the timing is accepted if its own R-hat is below 1.01 and the others are below 1.1.
 
 **Rejections.** Windows with a poor fit or outlying depth are dropped. An object is not accepted if removing its
 strongest transit leaves a signal-to-noise below 4 or if transit depths disagree (p < 0.001). If
-sectors scatter around a straight line (p < 0.01) the errors are inflated.
+sectors scatter around a straight line (p < 0.01) the errors are inflated. Accepted solutions are then compared
+with every covered transit, including the dropped ones; absent transits, odd-even depth differences and
+strong timing scatter (p < 0.001) send the object to review.
 
 ### 5.1 Validation
 
@@ -128,8 +135,8 @@ Kepler-era value, which we cannot explain by the reference alone.
 To tell chance from a bias, we repeated the test on 14 further Kepler planets chosen by a fixed rule. All 14 are
 recovered; median offsets are +0.13 sigma (Holczer et al.) and -0.12 sigma (Kepler DR25), and rms
 1.44 and 1.26. There is no bias, but ten-year extrapolations scatter about 1.3 to 1.4 times more
-than quoted. Some of this belongs to the references, which disagree with each other. **A cautious
-user should multiply our errors by 1.4.**
+than quoted. Some of this belongs to the references, which disagree with each other. **The catalogue therefore gives the fitted errors, but calls an ephemeris
+safe only if it stays below the threshold with errors 1.4 times larger** (`loss_ratio_safe`).
 
 ![Validation](../figures/validation.png)
 
@@ -149,19 +156,39 @@ artefact checks above were added because of it. Second round: 200 injections, 16
 
 | Outcome | Objects | Meaning |
 |---|---|---|
-| not processed | 1023 | not fitted |
-| recovered | 149 | accepted ephemeris |
-| ambiguous period | 29 | transits found, but several periods fit equally well |
-| not recovered | 18 | no signal above the threshold at the catalogue phase and period |
-| not converged | 14 | chains did not converge; no ephemeris is given |
-| phase conflict | 4 | a stronger signal exists at another phase |
-| inconsistent signal | 3 | depths differ between transits, or one transit carries the signal |
-| weak fit | 2 | signal below the threshold once the full model is fitted |
+| not processed | 769 | not fitted |
+| recovered | 380 | accepted ephemeris |
+| ambiguous period | 40 | transits found, but several periods fit equally well |
+| not recovered | 25 | no signal above the threshold at the catalogue phase and period |
+| not converged | 9 | chains did not converge; no ephemeris is given |
+| phase conflict | 7 | a stronger signal exists at another phase |
+| inconsistent signal | 7 | depths differ between transits, or one transit carries the signal |
+| weak fit | 5 | signal below the threshold once the full model is fitted |
 
-128 of the 149 recovered objects fall below the loss threshold. The others have too short a
-baseline: TESS saw them in one sector or a few adjacent ones. The median ratio sigma_T/(duration/2) goes
-from 14.9 to 0.12. The new periods differ from the catalogue by 0.75 catalogue sigma in the median and by
-more than 3 sigma in 11 of 149 cases; for a Gaussian one expects 0.
+323 of the 380 recovered objects fall below the loss threshold with the fitted errors and 320 with
+errors 1.4 times larger. Most of the others have too short a baseline: TESS saw them in one sector or a
+few adjacent ones. 157 accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
+tested (`linearity_p` is empty). The median ratio sigma_T/(duration/2) goes
+from 13.3 to 0.11. The new periods differ from the catalogue by 0.70 catalogue sigma in the median and by
+more than 3 sigma in 23 of 380 cases; for a Gaussian one expects 1. The 68th percentile is
+1.15 sigma. **Catalogue period errors are therefore somewhat too small, and the headline count is probably an underestimate**:
+if all TOI errors were 1.15 times larger, 1,396 objects would be lost instead of 1,331.
+
+| Action in `catalog.csv` | Objects |
+|---|---|
+| `not_processed` | 612 |
+| `use_new_ephemeris` | 303 |
+| `use_published_ephemeris` | 172 |
+| `observe` | 88 |
+| `review_first` | 67 |
+
+| Flag | Objects |
+|---|---|
+| `published_conflict` | 28 |
+| `ttv` | 16 |
+| `nonlinear_times` | 11 |
+| `odd_even_depths` | 4 |
+| `missing_transits` | 1 |
 
 ![Before and after](../figures/before_after.png)
 
@@ -172,7 +199,6 @@ Highest priorities whose ephemeris neither TESS nor the literature repairs:
 | Rank | TOI | Type | R (Earth) | Tmag | Ratio, TOI table | Ratio, refit | Refit outcome |
 |---|---|---|---|---|---|---|---|
 | 4 | 2495.01 | PC | 1.9 | 12.2 | 36.2 | - | ambiguous period |
-| 5 | 6678.01 | PC | 2.1 | 8.9 | 19.6 | - | not converged |
 | 11 | 1835.01 | CP | 1.8 | 7.7 | 11.3 | - | ambiguous period |
 | 17 | 5629.01 | PC | 3.9 | 10.5 | 55.0 | 25.5 | recovered |
 | 27 | 5955.01 | PC | 1.7 | 10.3 | 17.4 | - | ambiguous period |
@@ -181,35 +207,36 @@ Highest priorities whose ephemeris neither TESS nor the literature repairs:
 | 39 | 5178.01 | KP | 3.2 | 10.8 | 19.4 | - | ambiguous period |
 | 40 | 3665.01 | PC | 3.7 | 12.5 | 59.2 | - | ambiguous period |
 | 41 | 5856.01 | PC | 4.4 | 11.0 | 29.7 | - | ambiguous period |
-| 46 | 1413.01 | PC | 6.2 | 10.1 | 26.8 | - | not converged |
 | 50 | 3694.01 | PC | 5.0 | 12.7 | 53.4 | - | ambiguous period |
-| 56 | 6100.01 | PC | 3.2 | 11.9 | 21.6 | - | not converged |
+| 52 | 2268.01 | PC | 3.1 | 10.1 | 17.9 | 0.7 | recovered |
 | 59 | 2265.01 | PC | 2.5 | 9.1 | 13.7 | - | ambiguous period |
 | 61 | 6249.02 | PC | 2.6 | 9.0 | 9.7 | - | ambiguous period |
 | 66 | 1551.01 | PC | 6.4 | 10.0 | 25.8 | - | ambiguous period |
 | 67 | 7340.02 | PC | 3.0 | 10.6 | 13.3 | 8.5 | recovered |
-| 68 | 4331.01 | PC | 6.6 | 10.2 | 31.9 | - | not converged |
 | 69 | 6873.01 | PC | 3.6 | 8.7 | 10.5 | - | ambiguous period |
-| 79 | 4194.01 | APC | 6.5 | 12.5 | 45.5 | - | not converged |
+| 83 | 7483.01 | PC | 1.3 | 12.3 | 9.7 | 19.6 | recovered |
+| 88 | 7481.01 | PC | 2.6 | 11.1 | 9.4 | 11.2 | recovered |
+| 96 | 2593.01 | PC | 6.7 | 10.4 | 25.4 | - | ambiguous period |
+| 100 | 3880.01 | PC | 8.1 | 13.1 | 30.9 | 19.9 | recovered |
 
-Before spending telescope time, look at the objects where the TESS data show no consistent signal. A clear
+Before spending telescope time, look at the objects where the TESS data show no clean linear signal. A clear
 example is TOI-1783.01: its catalogue depth predicts a signal-to-noise of 5 to 16 in each of 12
 sectors where the phase is well known, and none shows more than 2.
 
-| Rank | TOI | Type | Sectors | Search S/N | Outcome |
-|---|---|---|---|---|---|
-| 1 | 2023.01 | APC | 5 | 6.4 | not recovered |
-| 9 | 1783.01 | PC | 40 | 3.5 | not recovered |
-| 16 | 6044.01 | PC | 43 | 4.1 | not recovered |
-| 20 | 5166.01 | PC | 4 | 6.8 | not recovered |
-| 21 | 1538.01 | PC | 3 | 4.4 | not recovered |
-| 25 | 1475.01 | PC | 3 | 5.4 | not recovered |
-| 32 | 518.01 | PC | 3 | 6.6 | not recovered |
-| 53 | 2474.01 | PC | 2 | 5.5 | not recovered |
-| 64 | 261.02 | CP | 3 | 9.9 | phase conflict |
-| 65 | 1631.01 | APC | 6 | 5.7 | not recovered |
-| 71 | 1349.01 | APC | 22 | 4.0 | not recovered |
-| 74 | 4393.01 | PC | 4 | 6.6 | not recovered |
+| Rank | TOI | Type | Sectors | Search S/N | Outcome | Flags |
+|---|---|---|---|---|---|---|
+| 1 | 2023.01 | APC | 5 | 6.4 | not recovered |  |
+| 5 | 6678.01 | PC | 2 | 11.7 | not converged |  |
+| 9 | 1783.01 | PC | 40 | 3.5 | not recovered |  |
+| 16 | 6044.01 | PC | 43 | 4.1 | not recovered |  |
+| 20 | 5166.01 | PC | 4 | 6.8 | not recovered |  |
+| 21 | 1538.01 | PC | 3 | 4.4 | not recovered |  |
+| 25 | 1475.01 | PC | 3 | 5.4 | not recovered |  |
+| 32 | 518.01 | PC | 3 | 6.6 | not recovered |  |
+| 35 | 6838.01 | KP | 1 | 8.5 | recovered | ttv, published_conflict |
+| 51 | 6685.01 | PC | 3 | 10.4 | recovered | missing_transits, nonlinear_times |
+| 53 | 2474.01 | PC | 2 | 5.5 | not recovered |  |
+| 64 | 261.02 | CP | 3 | 9.9 | phase conflict |  |
 
 ## 7. Related work, and what is not new
 
@@ -235,15 +262,36 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 
 ## 8. Limitations
 
-- Linear ephemerides only. Planets with transit-timing variations are flagged at best, not modelled.
+- Linear ephemerides only. Planets with known or detected transit-timing variations are flagged, not modelled.
 - Catalogue radii and depths are taken as given. Grazing solutions leave the radius ratio poorly
   constrained; use the timing, not the radii, from this catalogue.
 - Fast-rotating active stars (TOI-942, TOI-4399) defeat the simple detrending and end up under review.
-- Recovering a periodic signal does not confirm a planet: eclipsing binaries can pass.
+- Recovering a periodic signal does not confirm a planet. The odd-even test catches some eclipsing binaries, not all;
+  centroids and secondary eclipses were not examined.
 - Rejections favour purity. Some rejected objects are probably real, for example TOI-3299.01.
 - The weights and thresholds are choices, stated above and easy to change.
 
+## 9. Independent review
 
+A separate agent received the first 100 results with instructions to refute them, using its own search code
+and none of ours. It reproduced every count and all 64 periods accepted at that point. When the last group of sectors
+was held out, the ephemeris predicted it within about 2 sigma in 32 of 33 objects. It also proved these
+errors, which were then corrected for the whole catalogue:
+
+| Finding | Correction |
+|---|---|
+| TOI-6685.01: a sector lacks its transit at the predicted time; the artefact filter had discarded it | Accepted ephemerides are now compared with every covered transit, discarding none. Absent transits and sector times that scatter off a line (p < 0.001) send the object to review |
+| TOI-498.01: odd and even transits differ in depth, as in an eclipsing binary at twice the period | Odd-even test added; differences above 4 sigma and 20% go to review |
+| The smallest published error was trusted without checks; one such ephemeris misses the transits by 34 h | Published values must agree with each other and with the TOI epoch. ExoFOP rows, which repeat the TOI list, are not used |
+| Planets with known timing variations received a linear ephemeris | Those planets are flagged and sent to review |
+| Errors are optimistic against external references | A factor 1.4 is applied before calling an ephemeris safe |
+| Unconverged fits were listed as needing telescope time | They go to review, after a rerun with longer chains |
+| Repairs already available in the literature were counted as ours | Reported separately |
+
+Its last point, that catalogue period errors look underestimated, is discussed in Section 5.3. Ranks above 100 were not
+part of this review. The convergence rule was also relaxed after the first 100 fits: T0 and P must meet the
+full criteria, while shape parameters only need R-hat below 1.1. This affects grazing transits, and
+`shape_converged` marks them in the catalogue.
 
 ## References
 

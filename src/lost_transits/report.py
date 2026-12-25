@@ -5,6 +5,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
 from . import propagate
 
@@ -42,9 +43,13 @@ def lost_with_correlation(t, rho):
 def calibration_text(s, name):
     a, rec = s["all"], s["outcomes"].get("recovered", 0)
     n = sum(s["outcomes"].values())
+    flagged = ""
+    if "flagged" in s:
+        flagged = (f" ({s['wrong_period_after_flags']} left after the vetting flags, which also "
+                   f"set aside {s['flagged']} accepted objects in all)")
     return (f"{name}: {n} injections, {rec} accepted, "
-            f"**{s['wrong_period_among_recovered']} with a wrong period**. Pulls (error divided by "
-            f"quoted error) should have rms 1: T0 {a['z_t0']['rms']:.2f}, P "
+            f"**{s['wrong_period_among_recovered']} with a wrong period**{flagged}. "
+            f"Pulls (error divided by quoted error) should have rms 1: T0 {a['z_t0']['rms']:.2f}, P "
             f"{a['z_period']['rms']:.2f}, 2030 prediction {a['z_2030']['rms']:.2f}; the "
             f"68th percentiles of their absolute values are {a['z_t0']['p68_abs']:.2f}, "
             f"{a['z_period']['p68_abs']:.2f} and {a['z_2030']['p68_abs']:.2f}.")
@@ -71,7 +76,20 @@ def values():
 
     obs = c[c.action == "observe"].head(20)
     rev = c[c.action == "review_first"].head(12)
+    clean = t[t.group == "clean"]
+    zp68 = float(np.percentile(g.period_shift_sigma.abs(), 68.3))
+    lost = clean[clean.loss_ratio > 1]
     v = {
+        "miss": f"{(2 * norm.sf(1 / lost.loss_ratio)).sum():,.0f}",
+        "lost_scaled": f"{(clean.loss_ratio * zp68 > 1).sum():,}", "zp68": f"{zp68:.2f}",
+        "rescued": f"{c.newly_rescued.sum():,}",
+        "fixed_safe": f"{(g.loss_ratio_safe <= 1).sum():,}",
+        "untested": f"{g.linearity_p.isna().sum():,}",
+        "lit_conflict": s["literature"]["published_values_in_conflict"],
+        "lit_use": s["literature"]["of_which_uncontested_and_without_ttv"],
+        "action_table": table((f"`{a}`", n) for a, n in act.items()),
+        "flag_table": table((f"`{a}`", n) for a, n in c["flags"].dropna().str.split(
+            ";").explode().value_counts().items()),
         "date": man["toi"]["downloaded_utc"][:10], "toi_rows": f"{man['toi']['rows']:,}",
         "toi_sha": man["toi"]["sha256"][:16] + "...", "included": f"{s['included']:,}",
         "clean": f"{s['groups']['clean']:,}", "unusable": s["groups"]["unusable"],
@@ -108,10 +126,11 @@ def values():
             (r.rank, r.toi, r.tfopwg_disp, num(r.pl_rade), num(r.st_tmag), num(r.loss_ratio),
              num(r.loss_ratio_new), r.status.replace("_", " ")) for r in
             obs.itertuples()),
-        "review_table": "| Rank | TOI | Type | Sectors | Search S/N | Outcome |\n"
-        "|---|---|---|---|---|---|\n" + table(
+        "review_table": "| Rank | TOI | Type | Sectors | Search S/N | Outcome | Flags |\n"
+        "|---|---|---|---|---|---|---|\n" + table(
             (r.rank, r.toi, r.tfopwg_disp, num(r.n_sectors_available, "{:.0f}"), num(r.search_snr),
-             r.status.replace("_", " ")) for r in rev.itertuples()),
+             r.status.replace("_", " "), "" if pd.isna(r.flags) else r.flags.replace(";", ", "))
+            for r in rev.itertuples()),
         "validation_table": "| Planet | Outcome | Sectors | Fit minus reference (min) | Combined "
         "error (min) | Sigma | Sigma, ExoClock |\n|---|---|---|---|---|---|---|\n" + table(
             (r.planet, r.status.replace("_", " "), r.n_sectors, num(r.dt_min, "{:+.2f}"),
@@ -146,8 +165,10 @@ def values():
 
 
 def build():
-    text = Path("report/report.template.md").read_text(encoding="utf-8")
-    for k, x in values().items():
-        text = text.replace("{" + k + "}", str(x))
-    Path("report/report.md").write_text(text, encoding="utf-8", newline="\n")
-    return text
+    v = values()
+    for source, target in (("report/report.template.md", "report/report.md"),
+                           ("report/readme.template.md", "README.md")):
+        text = Path(source).read_text(encoding="utf-8")
+        for k, x in v.items():
+            text = text.replace("{" + k + "}", str(x))
+        Path(target).write_text(text, encoding="utf-8", newline="\n")

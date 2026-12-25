@@ -6,11 +6,12 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 
 ## Status
 - [x] Phase 0-3: package, tables (snapshot 2026-12-25), propagation, ranking, sensitivity
-- [ ] Phase 4: validation on 10 precise planets
-- [ ] Phase 5: refit of ranks 1-100
-- [ ] Phase 6: independent refutation
-- [ ] Phase 7: figures, README, report, CI
-- [ ] Phase 8: further batches of 100
+- [x] Phase 4: validation on 10 precise planets, and on 14 further Kepler planets
+- [x] Phase 5: refit of ranks 1-100, split among four agents
+- [x] Phase 6: independent refutation of ranks 1-100 (docs/refutation.md) and corrections
+- [ ] Phase 7: ranks 101-1242
+- [ ] Phase 8: longer chains for unconverged fits; third injection round; null test
+- [ ] Phase 9: final catalogue, figures, README, report
 
 ## Decisions
 1. Validation runs before the top 100, so a faulty fit is fixed first.
@@ -25,3 +26,25 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 7. Radius score favours small planets. This is the most influential choice: reversing it leaves
    almost none of the top 100 unchanged.
 8. Free disk was 12 GB at the start: FITS files are deleted after extracting compact arrays.
+9. lightkurve's search hung for minutes, so MAST is queried directly and lightkurve only reads
+   the files.
+10. The first validation showed no coding error but deviations of 2.5-8 sigma for three Kepler
+   planets. References were not swapped after seeing the result. A further test on 14 Kepler
+   planets, chosen by rule, showed no bias and an rms of 1.3-1.4 sigma. We continued with that
+   caveat instead of claiming full agreement, and use 1.4 as a safety factor.
+11. Injection round 1 found 5 wrong periods among accepted objects, all from data artefacts. Added:
+   depth clipping, window rejection, leave-one-out signal, depth consistency.
+12. Round 2 left 2 wrong periods; thresholds went from 16 to 25 (chi-square margin) and from
+   1e-4 to 1e-3 (depth probability). Because they were tuned on round 2, round 3 uses other stars.
+13. Results are stored per object and reassessed with the current rules when the catalogue is built.
+14. After the first 100: timing convergence is enough to accept an ephemeris (R-hat of T0 and P
+   below 1.01, others below 1.1), because grazing shapes mix very slowly.
+15. The referee proved errors in TOI-6685.01 and TOI-498.01. Vetting added for all objects:
+   absent transits, odd-even depths, non-linear sector times. Published values must agree with
+   each other. ExoFOP rows no longer count as literature.
+
+## Incidents
+- The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.
+- Worker pools were killed twice, probably for lack of memory. The runner now restarts them.
+- Some QLP sectors have no good cadences or a non-positive median flux; they are listed per object.
+- MAST offers a SPOC product labelled sector 1751 (January 2026). It holds normal data and is used.
