@@ -2,7 +2,12 @@
 
 import argparse
 import json
+import os
 from pathlib import Path
+
+# One thread per process: parallelism is over objects. Must be set before numpy loads.
+for _v in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
+    os.environ.setdefault(_v, "1")
 
 
 def cmd_fetch(a):
@@ -61,12 +66,17 @@ def cmd_null(a):
 
 def cmd_calibrate(a):
     from .calibrate import calibrate
-    print(json.dumps(calibrate(a.first, a.last, a.trials, a.workers)[1], indent=2))
+    print(json.dumps(calibrate(a.first, a.last, a.trials, a.workers, a.start, a.out)[1], indent=2))
 
 
 def cmd_catalog(a):
     from .batch import catalog
     print(json.dumps(catalog()[1], indent=2))
+
+
+def cmd_figures(a):
+    from .figures import make_all
+    make_all()
 
 
 def build_parser():
@@ -85,11 +95,14 @@ def build_parser():
     n.set_defaults(func=cmd_null)
     c = sub.add_parser("calibrate", help="inject known transits and test the timing errors")
     c.add_argument("--trials", type=int, default=1)
+    c.add_argument("--start", type=int, default=0, help="index of the first trial (seed)")
+    c.add_argument("--out", default="results/injections")
     c.set_defaults(func=cmd_calibrate)
     for q in (d, f, n, c):
         q.add_argument("first", type=int)
         q.add_argument("last", type=int)
     sub.add_parser("catalog", help="write catalog.csv").set_defaults(func=cmd_catalog)
+    sub.add_parser("figures", help="draw every figure").set_defaults(func=cmd_figures)
     v = sub.add_parser("validate", help="refit ten planets with precise reference ephemerides")
     v.set_defaults(func=cmd_validate)
     for q in (d, f, n, c, v):

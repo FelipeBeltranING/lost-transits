@@ -29,113 +29,211 @@ def shape(k, b, dur, period, q1, q2, x):
 
 
 class TransitFit:
-    def __init__(self, data, seed, dur, others=(), max_points=20000):
-        """data: arrays from lightcurves.get; seed: dict with period and t0 [BTJD]."""
-        from .recover import bin_time, mask_other_planets, prepare
+    """Likelihood of one planet, fast enough for long chains.
+
+    Transits are grouped (by sector, and finely enough that a change of P allowed by the prior
+    cannot smear a group). In each group the model enters only through its values mu on a phase
+    grid, so with every per-transit baseline (constant + slope) marginalised analytically
+
+        chi2 = c - 2 mu.g + mu.H.mu
+
+    and c, g, H are computed once. The cost no longer depends on the number of cadences.
+    """
+
+    NODES_PER_DURATION = 32
+    HALF_GRID = 260
+
+    def __init__(self, data, seed, dur, others=(), depth=None, skip=()):
+        """data: arrays from lightcurves.get; seed: dict with period and t0 [BTJD].
+
+        skip: (sector, epoch) pairs of windows rejected by `bad_windows`.
+        """
+        import batman
+
+        from .recover import MAX_DEPTH_FACTOR, mask_other_planets, prepare
         self.dur0, self.period0 = dur, seed["period"]
         t, f = data["time"], data["flux"].astype(float)
-        s, exp = data["sector"].astype(int), data["exptime"] / 86400
-        pt, _, psig, ps = prepare(data, dur, others)
+        s, exp = data["sector"].astype(int), data["exptime"].astype(float) / 86400
+        pt, _, psig, ps = prepare(data, dur, others, depth)
         cad = np.median(np.diff(pt))
-        white = {q: float(np.median(psig[ps == q])) for q in np.unique(ps)}  # per ~cad, with beta
+        white = {q: float(np.median(psig[ps == q])) for q in np.unique(ps)}  # includes beta
 
-        n = np.round((t - seed["t0"]) / self.period0)
+        epoch = np.round((t - seed["t0"]) / self.period0).astype(int)
+        x = t - seed["t0"] - epoch * self.period0
         self.half = min(1.5 * dur, 0.45 * self.period0)
-        ok = np.abs(t - seed["t0"] - n * self.period0) < self.half
-        ok &= ~mask_other_planets(t, others) & np.isin(s, list(white))
-        t, f, s, exp = t[ok], f[ok], s[ok], exp[ok]
-        width = dur / 12
-        while True:
-            fine = exp < width / 1.5
-            parts = []
-            if fine.any():
-                bt, bf, bn, bs = bin_time(t[fine], f[fine], s[fine], width)
-                parts.append((bt, bf, bn * np.median(exp[fine]), bs, np.full(len(bt), width)))
-            if (~fine).any():
-                parts.append((t[~fine], f[~fine], exp[~fine], s[~fine], exp[~fine]))
-            t1, f1, cover, s1, e1 = (np.concatenate(z) for z in zip(*parts, strict=True))
-            if len(t1) <= max_points or width > dur / 6:
-                break
-            width *= 1.2
-        sig = np.array([white[q] for q in s1]) * np.sqrt(cad / np.maximum(cover, 1e-6))
-        epoch = np.round((t1 - seed["t0"]) / self.period0).astype(int)
-        order = np.lexsort((t1, epoch, s1))
-        t1, f1, sig, s1, e1, epoch = (z[order] for z in (t1, f1, sig, s1, e1, epoch))
-        # one window per (sector, epoch); keep those with enough points in and around transit
-        start = np.flatnonzero(np.r_[True, (np.diff(epoch) != 0) | (np.diff(s1) != 0)])
-        size = np.diff(np.r_[start, len(t1)])
-        dt = np.abs(t1 - seed["t0"] - epoch * self.period0)
-        inside = np.add.reduceat((dt < dur / 2).astype(int), start)
-        good = np.repeat((size >= 6) & (inside >= 1) & (size - inside >= 3), size)
-        self.t, f1, self.sig, self.sector, self.exp, epoch = (
-            z[good] for z in (t1, f1, sig, s1, e1, epoch))
-        if len(self.t) < 20:
-            raise ValueError("no usable transit window in the data")
-        self.start = np.flatnonzero(
-            np.r_[True, (np.diff(epoch) != 0) | (np.diff(self.sector) != 0)])
-        self.size = np.diff(np.r_[self.start, len(self.t)])
-        med = np.array([np.median(z) for z in np.split(f1, self.start[1:])])
-        self.f = f1 / np.repeat(med, self.size)
-        # clip only upward or gross downward outliers so transits are untouched
-        self._setup_weights()
-        # reference epoch: weighted centre of the data
-        self.n0 = int(np.round(np.average(epoch, weights=1 / self.sig**2)))
-        self.n = epoch - self.n0
-        self.tc0 = seed["t0"] + self.n0 * self.period0
-        self.x = np.linspace(-1.25 * self.half - 0.02, 1.25 * self.half + 0.02, 801)
-        self.dx = self.x[1] - self.x[0]
-        self.n_transits = len(np.unique(epoch))
-        self.n_sectors = len(np.unique(self.sector))
-        self._limits(dur)
+        ok = (np.abs(x) < self.half) & ~mask_other_planets(t, others) & np.isin(s, list(white))
+        x, f, s, exp, epoch = (z[ok] for z in (x, f, s, exp, epoch))
+        order = np.lexsort((x, epoch, s))
+        x, f, s, exp, epoch = (z[order] for z in (x, f, s, exp, epoch))
+        w = 1 / (np.array([white[q] for q in s]) ** 2 * cad / exp)
 
-    def _limits(self, dur):
-        span = max(np.abs(self.n).max(), 1)
-        self.lo = np.array([self.tc0 - dur, self.period0 - dur / span, 1e-4, 0.0,
+        cut = np.flatnonzero((np.diff(epoch) != 0) | (np.diff(s) != 0)) + 1
+        skip, windows = set(skip), []
+        for i in np.split(np.arange(len(x)), cut):
+            if (int(s[i[0]]), int(epoch[i[0]])) in skip:
+                continue
+            r, err = f[i] / np.median(f[i]) - 1, 1 / np.sqrt(w[i])
+            low = np.inf if depth is None else MAX_DEPTH_FACTOR * depth
+            i = i[(r < 5 * err) & (r > -(low + 5 * err))]
+            inside = np.abs(x[i]) < dur / 2
+            # demand real coverage of the transit and of its surroundings
+            if (exp[i][inside].sum() > 0.15 * dur and exp[i][~inside].sum() > 0.25 * dur
+                    and inside.sum() >= 1 and (~inside).sum() >= 3):
+                windows.append(i)
+        if not windows:
+            raise ValueError("no usable transit window in the data")
+        # kept for the per-window checks
+        self._win = [(int(s[i[0]]), int(epoch[i[0]]), x[i], f[i] / np.median(f[i]), w[i],
+                      float(np.median(exp[i]))) for i in windows]
+        ep = np.array([epoch[i[0]] for i in windows])
+        sec = np.array([s[i[0]] for i in windows])
+        weight = np.array([w[i].sum() for i in windows])
+        self.n0 = int(np.round(np.average(ep, weights=weight)))
+        self.tc0 = seed["t0"] + self.n0 * self.period0
+        ep = ep - self.n0
+        self.span = max(np.abs(ep).max(), 1)
+        self.n_points, self.n_windows = sum(map(len, windows)), len(windows)
+        self.n_transits, self.n_sectors = len(np.unique(ep)), len(np.unique(sec))
+
+        per_group = max(self.span // 40, 1)
+        label = sec.astype(np.int64) * 10**7 + (ep - ep.min()) // per_group
+        _, gid = np.unique(label, return_inverse=True)
+        k = int(np.ceil(self.half / dur * self.NODES_PER_DURATION)) * 2 + 1
+        self.nodes = np.linspace(-self.half, self.half, k)
+        g = gid.max() + 1
+        self.c, self.flat, self.n = np.zeros(g), np.zeros(g), np.zeros(g)
+        self.g, self.H = np.zeros((g, k)), np.zeros((g, k, k))
+        self.exp, self.sector, tot = np.zeros(g), np.zeros(g, int), np.zeros(g)
+        step = self.nodes[1] - self.nodes[0]
+        for i, e, q, wt, sc in zip(windows, ep, gid, weight, sec, strict=True):
+            u = np.clip((x[i] + self.half) / step, 0, k - 1 - 1e-9)
+            j = u.astype(int)
+            m = np.zeros((len(i), k))
+            m[np.arange(len(i)), j] = 1 - (u - j)
+            m[np.arange(len(i)), j + 1] = u - j
+            y = f[i] / np.median(f[i])
+            sw = np.sqrt(w[i])
+            base, _ = np.linalg.qr(np.vstack([sw, sw * x[i]]).T)
+            wm, wy = m * sw[:, None], y * sw
+            wm = wm - base @ (base.T @ wm)
+            wy = wy - base @ (base.T @ wy)
+            self.H[q] += wm.T @ wm
+            self.g[q] += wm.T @ wy
+            self.c[q] += wy @ wy
+            self.flat[q] += wy @ wy  # a constant model is absorbed by the baseline
+            self.n[q] += e * wt
+            tot[q] += wt
+            self.exp[q], self.sector[q] = np.median(exp[i]), sc
+        self.n /= tot
+
+        self.xg = np.linspace(0, 2.6 * dur + self.exp.max(), self.HALF_GRID)
+        p = batman.TransitParams()
+        p.t0, p.per, p.rp, p.a, p.inc, p.ecc, p.w = 0.0, self.period0, 0.05, 10.0, 89.0, 0.0, 90.0
+        p.limb_dark, p.u = "quadratic", [0.3, 0.2]
+        self._bp, self._bm = p, batman.TransitModel(p, self.xg)
+        self.lo = np.array([self.tc0 - dur, self.period0 - dur / self.span, 1e-4, 0.0,
                             np.log(dur / 5), 0.0, 0.0])
-        self.hi = np.array([self.tc0 + dur, self.period0 + dur / span, 0.5, 1.0,
+        self.hi = np.array([self.tc0 + dur, self.period0 + dur / self.span, 0.5, 1.0,
                             np.log(min(3 * dur, 0.45 * self.period0)), 1.0, 1.0])
 
-    def _setup_weights(self):
-        self.w = 1 / self.sig**2
-        tm = np.repeat(np.add.reduceat(self.t, self.start) / self.size, self.size)
-        self.z = self.t - tm
-        r = np.add.reduceat
-        a, b, c = (r(self.w * self.z**i, self.start) for i in range(3))
-        det = a * c - b * b
-        det = np.where(det > 1e-12 * a * c, det, np.inf)
-        self.inv = (a, b, c, det)
+    def _integral(self, q):
+        """Running integral of the model from mid-transit, for each parameter vector."""
+        p, out = self._bp, np.empty((len(q), len(self.xg)))
+        dx = self.xg[1]
+        for i, (_, per, k, b, ld, q1, q2) in enumerate(q):
+            s2 = np.sin(np.pi * np.exp(ld) / per) ** 2
+            p.per, p.rp = per, k
+            p.a = np.sqrt(((1 + k) ** 2 - b * b) / s2 + b * b)
+            p.inc = np.degrees(np.arccos(b / p.a))
+            r = np.sqrt(q1)
+            p.u = [2 * r * q2, r * (1 - 2 * q2)]
+            m = self._bm.light_curve(p)
+            out[i, 0] = 0.0
+            np.cumsum(0.5 * dx * (m[1:] + m[:-1]), out=out[i, 1:])
+        return out
 
-    def model(self, p, tc=None):
-        tc_, per, k, b, ld, q1, q2 = p
-        tc = tc_ if tc is None else tc
-        m = shape(k, b, np.exp(ld), per, q1, q2, self.x)
-        cum = np.concatenate([[0.0], np.cumsum(0.5 * (m[1:] + m[:-1])) * self.dx])
-        d = self.t - tc - self.n * per
-        # exposure (or bin) average of the model
-        return (np.interp(d + self.exp / 2, self.x, cum)
-                - np.interp(d - self.exp / 2, self.x, cum)) / self.exp
+    def model(self, q, tc=None):
+        """Exposure-averaged model at the phase nodes; shape (vectors, groups, nodes)."""
+        q = np.atleast_2d(q)
+        cum, dx, last = self._integral(q), self.xg[1], len(self.xg) - 2
+        tc = q[:, 0] if tc is None else tc
+        shift = (tc - self.tc0)[:, None] + self.n * (q[:, 1] - self.period0)[:, None]
+        d = self.nodes - shift[:, :, None]
+        half = self.exp[:, None] / 2
+        row = np.arange(len(q))[:, None, None]
 
-    def chi2_windows(self, model):
-        """Chi-square of each window after its best constant plus slope baseline."""
-        r = self.f - model
-        s, add = self.start, np.add.reduceat
-        a, b, c, det = self.inv
-        g0, g1 = add(self.w * r, s), add(self.w * r * self.z, s)
-        # where only a constant is constrained, det is inf and the slope drops out
-        gain = np.where(np.isinf(det), g0**2 / a, (c * g0**2 - 2 * b * g0 * g1 + a * g1**2) / det)
-        return add(self.w * r * r, s) - gain
+        def at(z):
+            u = np.abs(z) / dx
+            j = np.minimum(u.astype(np.int64), last)
+            v = cum[row, j]
+            return np.copysign(v + (u - j) * (cum[row, j + 1] - v), z)
+        return (at(d + half) - at(d - half)) / (2 * half)
 
-    def logp(self, p):
-        if np.any(p <= self.lo) or np.any(p >= self.hi) or p[3] >= 1 + p[2]:
-            return -np.inf
-        if np.exp(p[4]) > 0.45 * p[1]:
-            return -np.inf
-        c = self.chi2_windows(self.model(p)).sum()
-        return -0.5 * c if np.isfinite(c) else -np.inf
+    def chi2_groups(self, q, tc=None):
+        mu = self.model(q, tc)
+        hm = np.matmul(mu.transpose(1, 0, 2), self.H).transpose(1, 0, 2)
+        return self.c - 2 * (mu * self.g).sum(-1) + (mu * hm).sum(-1)
+
+    def logp(self, q):
+        """Log posterior (flat priors inside the limits) for one vector or a stack of them."""
+        x = np.atleast_2d(q)
+        ok = np.all((x > self.lo) & (x < self.hi), axis=1) & (x[:, 3] < 1 + x[:, 2])
+        ok &= np.exp(x[:, 4]) < 0.45 * x[:, 1]
+        out = np.full(len(x), -np.inf)
+        if ok.any():
+            v = -0.5 * self.chi2_groups(x[ok]).sum(axis=1)
+            out[ok] = np.where(np.isfinite(v), v, -np.inf)
+        return out if np.ndim(q) == 2 else float(out[0])
+
+    def windows(self, p):
+        """Amplitude (1 = the common model), its error and the reduced chi-square per window."""
+        cum = self._integral(np.atleast_2d(p))[0]
+        rows = []
+        for sec, ep, x, y, w, e in self._win:
+            d = x - (p[0] - self.tc0) - (ep - self.n0) * (p[1] - self.period0)
+            m = (np.sign(d + e / 2) * np.interp(np.abs(d + e / 2), self.xg, cum)
+                 - np.sign(d - e / 2) * np.interp(np.abs(d - e / 2), self.xg, cum)) / e
+            sw = np.sqrt(w)
+            base, _ = np.linalg.qr(np.vstack([sw, sw * x]).T)
+            a, b = (m - 1) * sw, y * sw
+            a, b = a - base @ (base.T @ a), b - base @ (base.T @ b)
+            aa = a @ a
+            amp = a @ b / aa if aa > 0 else 0.0
+            c = b @ b - 2 * amp * (a @ b) + amp**2 * aa
+            rows.append((sec, ep, amp, 1 / np.sqrt(aa) if aa > 0 else np.inf,
+                         c / max(len(x) - 3, 1)))
+        a = np.array(rows)
+        return {"key": [(int(r[0]), int(r[1])) for r in rows], "amp": a[:, 2], "err": a[:, 3],
+                "chi2_red": a[:, 4]}
+
+    def bad_windows(self, p):
+        """Windows that do not look like this transit: poor fit, or an outlying amplitude."""
+        v = self.windows(p)
+        ok = v["err"] < np.inf
+        typical = np.median(v["chi2_red"])
+        good = np.minimum(1 / v["err"][ok] ** 2, 50.0)  # weights capped: no window dominates
+        centre = _weighted_median(v["amp"][ok], good) if ok.any() else 1.0
+        spread = np.hypot(v["err"], 0.15 * abs(centre))
+        bad = (v["chi2_red"] > max(3 * typical, 2.5)) | (np.abs(v["amp"] - centre) > 5 * spread)
+        return [k for k, b in zip(v["key"], bad, strict=True) if b]
+
+    def consistency(self, p):
+        """Is the signal shared by the transits? Leave-one-out SNR and depth agreement."""
+        v = self.windows(p)
+        w = np.where(np.isfinite(v["err"]), 1 / v["err"] ** 2, 0.0)
+        z = v["amp"] * np.sqrt(w)  # SNR of each window
+        j = int(np.argmax(z))
+        rest = np.arange(len(z)) != j
+        loo = (v["amp"] * w)[rest].sum() / np.sqrt(w[rest].sum()) if w[rest].sum() > 0 else 0.0
+        mean = (v["amp"] * w).sum() / w.sum()
+        var = 1 / np.maximum(w, 1e-12) + (0.1 * mean) ** 2  # 10%: dilution differs by product
+        chi2 = float(np.sum((v["amp"] - mean) ** 2 / var))
+        return {"snr_without_strongest": float(loo), "depth_chi2": chi2, "depth_dof": len(z) - 1,
+                "depth_p": float(chi2dist.sf(chi2, len(z) - 1)) if len(z) > 1 else None}
 
     def optimise(self, depth):
         k0 = np.clip(np.sqrt(max(depth, 1e-5)), 5e-3, 0.3)
-        scale = np.array([self.dur0 / 10, self.dur0 / 10 / max(np.abs(self.n).max(), 1),
+        scale = np.array([self.dur0 / 10, self.dur0 / 10 / self.span,
                           k0 / 5, 0.2, 0.15, 0.1, 0.1])
         best = None
         for dt in (-0.3, 0.0, 0.3):
@@ -150,11 +248,16 @@ class TransitFit:
                     best = (p0 + r.x * scale, r.fun)
         return best[0]
 
-    def sample(self, p, rng, walkers=28, block=1000, max_steps=20000, n_tau=50):
-        """Two independent ensembles, extended until both exceed n_tau autocorrelation times."""
+    @staticmethod
+    def _long_enough(steps, tau, n_tau):
+        """n_tau autocorrelation times for tc and P (published), half as many for the rest."""
+        return steps > n_tau * tau[:2].max() and steps > 0.5 * n_tau * tau.max()
+
+    def sample(self, p, rng, walkers=28, block=500, max_steps=12000, n_tau=50):
+        """Two independent ensembles, extended together until both are long enough."""
         import emcee
-        span = max(np.abs(self.n).max(), 1)
-        s = np.array([self.dur0 / 200, self.dur0 / 200 / span, 0.01 * p[2], 0.03, 0.01, 0.03, 0.03])
+        s = np.array([self.dur0 / 200, self.dur0 / 200 / self.span, 0.01 * p[2],
+                      0.03, 0.01, 0.03, 0.03])
         lo, hi = self.lo + 1e-9 * (self.hi - self.lo), self.hi - 1e-9 * (self.hi - self.lo)
         runs = []
         for _ in range(2):
@@ -162,7 +265,7 @@ class TransitFit:
             for i in np.flatnonzero([not np.isfinite(self.logp(q)) for q in x0]):
                 while not np.isfinite(self.logp(x0[i])):
                     x0[i] = np.clip(p + 0.3 * s * rng.normal(size=7), lo + 1e-3 * s, hi - 1e-3 * s)
-            sm = emcee.EnsembleSampler(walkers, 7, self.logp, moves=[
+            sm = emcee.EnsembleSampler(walkers, 7, self.logp, vectorize=True, moves=[
                 (emcee.moves.DEMove(), 0.8), (emcee.moves.DESnookerMove(), 0.2)])
             sm._random.seed(int(rng.integers(2**31)))
             runs.append([sm, x0])
@@ -172,7 +275,7 @@ class TransitFit:
                 r[1] = r[0].run_mcmc(r[1], block)
             steps += block
             tau = np.max([r[0].get_autocorr_time(tol=0) for r in runs], axis=0)
-            if np.all(np.isfinite(tau)) and steps > n_tau * tau.max():
+            if np.all(np.isfinite(tau)) and self._long_enough(steps, tau, n_tau):
                 break
         chains = [r[0] for r in runs]
         burn = int(max(0.25 * steps, min(5 * np.nanmax(tau), 0.5 * steps)))
@@ -187,18 +290,18 @@ class TransitFit:
                 "rhat_timing": float(rhat[:2].max()),
                 "acceptance": float(np.mean([c.acceptance_fraction.mean() for c in chains])),
                 "ess_timing": float(2 * walkers * (steps - burn) / np.nanmax(tau[:2]))}
-        info["converged"] = bool(steps > n_tau * info["tau_max"] and info["rhat_max"] < 1.05
+        info["converged"] = bool(self._long_enough(steps, tau, n_tau) and info["rhat_max"] < 1.02
                                  and 0.1 < info["acceptance"] < 0.8)
         return np.concatenate([q.reshape(-1, 7) for q in x]), info
 
     def timing_by_sector(self, p):
         """Offset of each sector from the linear ephemeris, with the shape held fixed."""
         half = np.exp(p[4]) * 0.75
-        flat = self.chi2_windows(np.ones(len(self.t)))
-        sec = self.sector[self.start]
+        flat, sec = self.flat, self.sector
 
         def scan(grid, pick):
-            return np.array([self.chi2_windows(self.model(p, p[0] + g))[pick].sum() for g in grid])
+            q = np.repeat(p[None, :], len(grid), axis=0)
+            return self.chi2_groups(q, p[0] + grid)[:, pick].sum(axis=1)
 
         out = []
         for s in np.unique(sec):
@@ -217,11 +320,17 @@ class TransitFit:
                 best = min(best, y.min())
             j = int(np.argmin(y))
             near = grid[y < y[j] + 1]
-            out.append({"sector": int(s), "epoch": float(self.n[self.start][pick].mean()),
+            out.append({"sector": int(s), "epoch": float(self.n[pick].mean()),
                         "oc": float(grid[j]),
                         "err": float(max((near.max() - near.min()) / 2, grid[1] - grid[0])),
                         "snr": float(np.sqrt(max(flat[pick].sum() - best, 0))), "edge": bool(edge)})
         return out
+
+
+def _weighted_median(x, w):
+    i = np.argsort(x)
+    c = np.cumsum(w[i])
+    return float(x[i][np.searchsorted(c, 0.5 * c[-1])])
 
 
 def rephase_chi2(oc):
@@ -239,13 +348,19 @@ def rephase_chi2(oc):
 def run(data, seed, dur, depth, others=(), rng=None):
     """Fit one planet. Returns (summary dict, posterior samples, fit object, best point)."""
     rng = rng or np.random.default_rng(1)
-    fit = TransitFit(data, seed, dur, others)
-    p = fit.optimise(depth)
+    fit = TransitFit(data, seed, dur, others, depth)
+    p, skip = fit.optimise(depth), set()
+    for _ in range(3):  # drop windows spoiled by artefacts, then fit again
+        new = set(fit.bad_windows(p)) - skip
+        if not new or len(skip | new) >= 0.5 * (fit.n_windows + len(skip)):
+            break
+        skip |= new
+        fit = TransitFit(data, seed, dur, others, depth, skip)
+        p = fit.optimise(depth)
     x, info = fit.sample(p, rng)
     med, sd = np.median(x, axis=0), x.std(axis=0, ddof=1)
-    c = fit.chi2_windows(fit.model(p))
-    null = fit.chi2_windows(np.ones(len(fit.t)))
-    dof = len(fit.t) - 2 * len(fit.start) - 7
+    c, null = fit.chi2_groups(p)[0], fit.flat
+    dof = fit.n_points - 2 * fit.n_windows - 7
     oc = fit.timing_by_sector(p)
     lin = rephase_chi2(oc)
     n30 = np.ceil((bjd_to_btjd(TARGET_BJD) - med[0]) / med[1])
@@ -263,8 +378,9 @@ def run(data, seed, dur, depth, others=(), rng=None):
         "t2030_bjd": float(btjd_to_bjd(np.median(t30))),
         "sigma_t2030": float(t30.std(ddof=1) * inflate), "error_inflation": inflate,
         "fit_snr": float(np.sqrt(max(null.sum() - c.sum(), 0))),
-        "chi2_red": float(c.sum() / dof), "n_points": len(fit.t),
+        "chi2_red": float(c.sum() / dof), "n_points": fit.n_points,
         "n_transits": fit.n_transits, "n_sectors": fit.n_sectors,
+        "n_windows": fit.n_windows, "n_windows_rejected": len(skip), **fit.consistency(p),
         "linearity": lin, "sector_oc": oc, **info,
     }
     out["loss_ratio_new"] = out["sigma_t2030"] / (out["duration_h"] / 48)

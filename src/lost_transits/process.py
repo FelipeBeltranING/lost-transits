@@ -9,12 +9,15 @@ import numpy as np
 from . import fit, lightcurves, recover
 from .timesys import bjd_to_btjd
 
+MIN_LOO_SNR = 4.0  # signal left after removing the strongest transit
+
 STATUSES = {
     "recovered": "signal found at a unique period, chains converged",
     "ambiguous_period": "signal found, but another period fits nearly as well",
     "phase_conflict": "a clearly stronger signal exists at another phase",
     "not_recovered": "no signal above the threshold inside the catalogue uncertainties",
     "weak_fit": "box search passed but the transit fit has SNR < 7",
+    "inconsistent_signal": "one transit carries the signal, or the depths disagree",
     "not_converged": "chains did not meet the convergence criteria",
     "no_data": "no usable light curve",
     "error": "processing failed; see the message",
@@ -35,6 +38,17 @@ def companions(r, table):
     return [{**row_seed(q), "dur": float(q.pl_trandurh / 24)} for q in o.itertuples()]
 
 
+def judge(h, res):
+    """Status of a fitted signal from its search and fit diagnostics."""
+    if h["delta_chi2_second"] < recover.MIN_DELTA_CHI2:
+        return "ambiguous_period"
+    if res["fit_snr"] < recover.MIN_SNR:
+        return "weak_fit"
+    if res["snr_without_strongest"] < MIN_LOO_SNR or (res["depth_p"] or 0) < 1e-4:
+        return "inconsistent_signal"
+    return "recovered" if res["converged"] else "not_converged"
+
+
 def process(r, table, seed=None, sampler=True):
     """r: row with catalogue columns; seed: optional replacement starting ephemeris."""
     seed = seed or row_seed(r)
@@ -46,7 +60,7 @@ def process(r, table, seed=None, sampler=True):
     if len(data["time"]) == 0:
         return {**out, "status": "no_data"}
     others = companions(r, table)
-    t, flat, sig, _ = recover.prepare(data, dur, others)
+    t, flat, sig, _ = recover.prepare(data, dur, others, depth)
     args = (seed["t0"], seed["period"], seed["sig_t0"], seed["sig_p"], dur)
     out["search"] = h = recover.search(t, flat, sig, *args)
     # same search on the inverted light curve: what noise alone can reach here
@@ -60,14 +74,7 @@ def process(r, table, seed=None, sampler=True):
     rng = np.random.default_rng(zlib.crc32(str(r.toi).encode()))
     res, x, _, _ = fit.run(data, h, dur, depth, others, rng)
     out["fit"] = res
-    if h["delta_chi2_second"] < recover.MIN_DELTA_CHI2:
-        out["status"] = "ambiguous_period"
-    elif res["fit_snr"] < recover.MIN_SNR:
-        out["status"] = "weak_fit"
-    elif not res["converged"]:
-        out["status"] = "not_converged"
-    else:
-        out["status"] = "recovered"
+    out["status"] = judge(h, res)
     out["_samples"] = x[:: max(len(x) // 4000, 1)]
     return out
 

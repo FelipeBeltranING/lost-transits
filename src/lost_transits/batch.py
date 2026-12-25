@@ -53,7 +53,8 @@ def _null_job(a):
     try:
         data, _ = lightcurves.get(int(r.tid))
         dur, s = float(r.pl_trandurh / 24), row_seed(r)
-        t, flat, sig, _ = recover.prepare(data, dur, companions(r, table))
+        t, flat, sig, _ = recover.prepare(data, dur, companions(r, table),
+                                             float(r.pl_trandep * 1e-6))
         rng = np.random.default_rng(zlib.crc32(b"null" + str(r.toi).encode()))
         out = []
         for _ in range(5):
@@ -119,7 +120,8 @@ def catalog(out=FITS):
     fixed = (c.status == "recovered") & (c.loss_ratio_new <= 1)
     published = c.lit_loss_ratio <= 1
     # no significant signal in the TESS data: check it is real before spending telescope time
-    unseen = c.status.isin(["not_recovered", "phase_conflict", "weak_fit"])
+    unseen = c.status.isin(["not_recovered", "phase_conflict", "weak_fit",
+                            "inconsistent_signal"])
     c["action"] = np.select(
         [fixed, published, c.status == "not_processed", unseen],
         ["use_new_ephemeris", "use_published_ephemeris", "not_processed", "vet_signal_first"],

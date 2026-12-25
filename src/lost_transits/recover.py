@@ -9,6 +9,7 @@ import numpy as np
 from scipy.ndimage import median_filter
 
 MIN_SNR = 7.0
+MAX_DEPTH_FACTOR = 2.5  # dips deeper than this times the catalogue depth are artefacts
 MIN_DELTA_CHI2 = 16.0  # best period must beat the next separate one by this much
 
 
@@ -64,8 +65,12 @@ def mask_other_planets(t, others):
     return bad
 
 
-def prepare(data, dur, others=()):
-    """Bin, flatten, clip upward outliers and estimate the noise."""
+def prepare(data, dur, others=(), depth=None):
+    """Bin, flatten, clip outliers and estimate the noise.
+
+    With the catalogue depth given, dips far deeper than it (scattered light, pointing
+    jitter, eclipses of other stars) are clipped too; they would otherwise win the search.
+    """
     width = min(dur / 8, 0.02)
     t, f, n, s = bin_time(data["time"], data["flux"].astype(float), data["sector"], width)
     keep = ~mask_other_planets(t, others)
@@ -76,6 +81,8 @@ def prepare(data, dur, others=()):
     cad = np.median(np.diff(t))
     sig, beta = noise(flat, s, dur / cad)
     ok = (flat - 1 < 4 * sig) & (sig > 0) & (flat > 0)
+    if depth is not None:
+        ok &= flat - 1 > -(MAX_DEPTH_FACTOR * depth + 5 * sig)
     return t[ok], flat[ok], (sig * beta)[ok], s[ok]
 
 

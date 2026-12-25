@@ -16,7 +16,7 @@ import pandas as pd
 
 from . import fit, lightcurves, recover
 from .batch import load_tables
-from .process import companions, row_seed
+from .process import companions, judge, row_seed
 
 
 def inject(r, table, rng, snr_range=(8, 40)):
@@ -60,19 +60,20 @@ def _job(a):
         w |= tr
         sp, st = float(r.sig_p), min(float(r.sig_t0), dur / 4)
         seed = (tr["t0"] + rng.normal() * st, tr["period"] + rng.normal() * sp)
-        t, flat, sig, _ = recover.prepare(data, dur)
+        depth = tr["k"] ** 2 * float(np.exp(rng.normal(0, 0.15)))  # catalogue depth, 15% off
+        t, flat, sig, _ = recover.prepare(data, dur, depth=depth)
         h = recover.search(t, flat, sig, seed[0], seed[1], st, sp, dur)
         w |= {"search_snr": h["snr"], "delta_chi2_second": h["delta_chi2_second"]}
         if h["snr"] < recover.MIN_SNR:
             return {**w, "outcome": "missed"}
-        o, _, _, _ = fit.run(data, h, dur, tr["k"] ** 2, rng=rng)
+        o, _, _, _ = fit.run(data, h, dur, depth, rng=rng)
         n = np.round((o["t0_bjd"] - 2457000 - tr["t0"]) / tr["period"])
         dt = o["t0_bjd"] - 2457000 - tr["t0"] - n * tr["period"]
         n30 = np.round((o["t2030_bjd"] - 2457000 - tr["t0"]) / tr["period"])
         d30 = o["t2030_bjd"] - 2457000 - tr["t0"] - n30 * tr["period"]
-        ok = (o["converged"] and o["fit_snr"] >= recover.MIN_SNR
-              and h["delta_chi2_second"] >= recover.MIN_DELTA_CHI2)
-        return {**w, "outcome": "recovered" if ok else "flagged", "fit_snr": o["fit_snr"],
+        return {**w, "outcome": judge(h, o), "fit_snr": o["fit_snr"],
+                "snr_without_strongest": o["snr_without_strongest"], "depth_p": o["depth_p"],
+                "n_windows_rejected": o["n_windows_rejected"], "n_transits": o["n_transits"],
                 "dt_min": dt * 1440, "err_min": o["t0_err"] * 1440, "z_t0": dt / o["t0_err"],
                 "z_period": (o["period"] - tr["period"]) / o["period_err"],
                 "z_2030": d30 / o["sigma_t2030"], "duration_h": dur * 24,
@@ -81,15 +82,16 @@ def _job(a):
         return {**w, "outcome": "error", "message": f"{type(err).__name__}: {err}"[:200]}
 
 
-def calibrate(first=1, last=100, trials=1, workers=10):
+def calibrate(first=1, last=100, trials=1, workers=10, start=0, out="results/injections"):
     table, ranked = load_tables()
     tois = ranked[ranked["rank"].between(first, last)].toi
-    jobs = [(table[table.toi == t].iloc[0], table, i) for t in tois for i in range(trials)]
+    jobs = [(table[table.toi == t].iloc[0], table, i) for t in tois
+            for i in range(start, start + trials)]
     with ProcessPoolExecutor(workers) as ex:
         d = pd.DataFrame(ex.map(_job, jobs))
-    d.to_csv("results/injections.csv", index=False)
+    d.to_csv(f"{out}.csv", index=False)
     s = summary(d)
-    Path("results/injections.json").write_text(json.dumps(s, indent=2) + "\n")
+    Path(f"{out}.json").write_text(json.dumps(s, indent=2) + "\n")
     return d, s
 
 

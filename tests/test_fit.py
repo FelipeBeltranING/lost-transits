@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from lost_transits import fit, lightcurves, recover
+from lost_transits import fit, lightcurves, process, recover
 
 P, T0, DUR, K = 3.70012, 1501.234, 0.11, 0.045
 
@@ -76,3 +76,23 @@ def test_fit_is_accurate_and_converged():
     assert o["rp_rs"] == pytest.approx(K, abs=0.006)
     # epoch chosen at the data centre: T0 and P nearly uncorrelated
     assert abs(o["cov_t0_period"]) < 0.5 * o["t0_err"] * o["period_err"]
+
+
+def test_signal_carried_by_one_dip_is_inconsistent():
+    d = synthetic(k=1e-4)
+    d["flux"][np.abs(d["time"] - 2241.0) < DUR / 2] -= 2.2 * K**2
+    f = fit.TransitFit(d, {"t0": 2241.0 - 200 * P, "period": P}, DUR, depth=K**2)
+    c = f.consistency(np.array([f.tc0, P, K, 0.3, np.log(DUR), 0.3, 0.35]))
+    good = {"fit_snr": 20.0, "converged": True}
+    assert c["snr_without_strongest"] < process.MIN_LOO_SNR
+    assert process.judge({"delta_chi2_second": 99.0}, {**good, **c}) == "inconsistent_signal"
+
+
+def test_artefact_window_is_rejected_and_transits_kept():
+    d = synthetic()
+    n = np.round((2241.0 - T0) / P)
+    hit = np.abs(d["time"] - T0 - n * P - 0.03) < 0.05
+    d["flux"][hit] -= 1.2 * K**2
+    f = fit.TransitFit(d, {"t0": T0, "period": P}, DUR, depth=K**2)
+    p = np.array([f.tc0, P, K, 0.3, np.log(DUR), 0.3, 0.35])
+    assert [k[1] for k in f.bad_windows(p)] == [int(n)]
