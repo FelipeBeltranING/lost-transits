@@ -1,0 +1,86 @@
+{
+ "toi": "6033.01",
+ "tid": 67711670,
+ "seed": {
+  "t0": 2885.981072000228,
+  "period": 18.0401494,
+  "sig_t0": 0.001189,
+  "sig_p": 0.0016943
+ },
+ "sectors": {
+  "18": [
+   "TESS-SPOC",
+   1800
+  ],
+  "58": [
+   "SPOC",
+   120
+  ],
+  "85": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 18.04429313758508,
+  "t0": 2885.981072000228,
+  "snr": 59.64782057744484,
+  "snr_any_phase": 59.64782057744484,
+  "snr_second_period": 58.3207004958093,
+  "delta_chi2_second": 156.55839331716152,
+  "at_grid_edge": false,
+  "n_periods": 55,
+  "period_half_range": 0.0135544,
+  "second_period": 18.05102671116083
+ },
+ "snr_inverted": 3.332251005191462,
+ "fit": {
+  "period": 18.041318146138728,
+  "period_err": 0.0017820734252354284,
+  "t0_bjd": 2459885.980283697,
+  "t0_err": 0.0013388902873893212,
+  "cov_t0_period": -1.7962198029936369e-06,
+  "rp_rs": 0.07134260978280998,
+  "rp_rs_err": 0.0011926702064547887,
+  "b": 0.2805865763347132,
+  "duration_h": 6.041225692645517,
+  "duration_err_h": 0.09707656295432682,
+  "t2030_bjd": 2462520.012910547,
+  "sigma_t2030": 0.2591762803098208,
+  "error_inflation": 1.0,
+  "chi2_red": 0.8592910410473669,
+  "n_points": 1085,
+  "fit_snr": 52.79858774943066,
+  "n_transits": 2,
+  "n_sectors": 1,
+  "n_windows": 2,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 36.74329085580709,
+  "depth_chi2": 0.03927309096565928,
+  "depth_dof": 1,
+  "depth_p": 0.8429086197502835,
+  "sampled": true,
+  "linearity": null,
+  "sector_oc": [
+   {
+    "sector": 58,
+    "epoch": 0.5,
+    "oc": 0.0,
+    "err": 0.000428648660759328,
+    "snr": 52.79858774948493,
+    "edge": false
+   }
+  ],
+  "steps": 2500,
+  "tau_max": 59.1647669186886,
+  "tau_timing": 38.889541008489324,
+  "rhat_max": 1.0103388037131378,
+  "rhat_timing": 1.0020035976899275,
+  "acceptance": 0.24858999999999998,
+  "ess_timing": 1928.5390893049625,
+  "converged": true,
+  "loss_ratio_new": 2.059261164504448
+ },
+ "status": "recovered"
+}
