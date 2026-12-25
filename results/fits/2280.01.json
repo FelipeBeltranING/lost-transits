@@ -1,0 +1,68 @@
+{
+ "toi": "2280.01",
+ "tid": 115583726,
+ "seed": {
+  "t0": 1959.9400809998624,
+  "period": 18.6016754,
+  "sig_t0": 0.002535,
+  "sig_p": 0.0010578
+ },
+ "sectors": {
+  "24": [
+   "SPOC",
+   120
+  ],
+  "25": [
+   "SPOC",
+   120
+  ],
+  "26": [
+   "SPOC",
+   120
+  ],
+  "51": [
+   "SPOC",
+   120
+  ],
+  "52": [
+   "SPOC",
+   120
+  ],
+  "78": [
+   "SPOC",
+   120
+  ],
+  "79": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 18.597446535633235,
+  "t0": 1959.9400809998624,
+  "snr": 8.393505857865287,
+  "snr_any_phase": 8.393505857865287,
+  "snr_second_period": 8.153184657681143,
+  "delta_chi2_second": 3.9765205237717254,
+  "at_grid_edge": false,
+  "n_periods": 115,
+  "period_half_range": 0.0084624,
+  "second_period": 18.600165091297587
+ },
+ "snr_inverted": 4.39197822905894,
+ "fit": {
+  "fit_snr": 8.155271457134381,
+  "n_transits": 10,
+  "n_sectors": 7,
+  "n_windows": 10,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 6.544340141349495,
+  "depth_chi2": 42.86128823903059,
+  "depth_dof": 9,
+  "depth_p": 2.2857168379470523e-06,
+  "sampled": false,
+  "converged": false
+ },
+ "status": "ambiguous_period"
+}
