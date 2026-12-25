@@ -1,0 +1,116 @@
+{
+ "toi": "352.01",
+ "tid": 47423120,
+ "seed": {
+  "t0": 1356.8300600000657,
+  "period": 11.6235,
+  "sig_t0": 0.0002,
+  "sig_p": 0.00022
+ },
+ "sectors": {
+  "2": [
+   "TESS-SPOC",
+   1800
+  ],
+  "69": [
+   "SPOC",
+   120
+  ],
+  "96": [
+   "SPOC",
+   120
+  ],
+  "106": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {
+  "29": {
+   "author": "QLP",
+   "uri": "mast:HLSP/qlp/s0029/0000/0000/4742/3120/hlsp_qlp_tess_ffi_s0029-0000000047423120_tess_v01_llc.fits",
+   "error": "ValueError: only 0 good cadences"
+  }
+ },
+ "search": {
+  "period": 11.623267895277767,
+  "t0": 1356.8300600000657,
+  "snr": 278.48094697405105,
+  "snr_any_phase": 278.48094697405105,
+  "snr_second_period": 171.46027017064893,
+  "delta_chi2_second": 48153.01358057231,
+  "at_grid_edge": false,
+  "n_periods": 63,
+  "period_half_range": 0.00176,
+  "second_period": 11.625124733055626
+ },
+ "snr_inverted": 7.351450252253742,
+ "fit": {
+  "period": 11.62324627076896,
+  "period_err": 7.28541868562397e-07,
+  "t0_bjd": 2459344.806220595,
+  "t0_err": 8.019692274295995e-05,
+  "cov_t0_period": -1.9087896077151836e-12,
+  "rp_rs": 0.22638819428145507,
+  "rp_rs_err": 0.0013238286369558492,
+  "b": 0.7069349197542679,
+  "duration_h": 2.9409841002035244,
+  "duration_err_h": 0.017299854632856243,
+  "t2030_bjd": 2462506.329206927,
+  "sigma_t2030": 0.0002113336066833801,
+  "error_inflation": 1.0,
+  "chi2_red": 0.9871787989817805,
+  "n_points": 522,
+  "fit_snr": 377.4110870098583,
+  "n_transits": 4,
+  "n_sectors": 3,
+  "n_windows": 4,
+  "n_windows_rejected": 3,
+  "snr_without_strongest": 310.308953133545,
+  "depth_chi2": 0.01860685741035137,
+  "depth_dof": 3,
+  "depth_p": 0.9993287174102684,
+  "sampled": true,
+  "linearity": {
+   "chi2": 0.003739608820015277,
+   "dof": 1,
+   "p": 0.9512378849573336
+  },
+  "sector_oc": [
+   {
+    "sector": 2,
+    "epoch": -84.03030303030303,
+    "oc": 1.7155226471804723e-05,
+    "err": 0.00011436817647869807,
+    "snr": 299.8502069551014,
+    "edge": false
+   },
+   {
+    "sector": 96,
+    "epoch": 135.0,
+    "oc": 0.0,
+    "err": 0.00020586271766165551,
+    "snr": 173.39501568958318,
+    "edge": false
+   },
+   {
+    "sector": 106,
+    "epoch": 163.0,
+    "oc": 1.715522647180467e-05,
+    "err": 0.00021444033089755836,
+    "snr": 149.87717901749588,
+    "edge": false
+   }
+  ],
+  "steps": 2500,
+  "tau_max": 78.15708732506337,
+  "tau_timing": 38.340534440904136,
+  "rhat_max": 1.005641627267751,
+  "rhat_timing": 1.0028628847399763,
+  "acceptance": 0.24763000000000002,
+  "ess_timing": 1956.154265809743,
+  "converged": true,
+  "loss_ratio_new": 0.003449190058559055
+ },
+ "status": "recovered"
+}

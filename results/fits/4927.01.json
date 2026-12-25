@@ -1,0 +1,51 @@
+{
+ "toi": "4927.01",
+ "tid": 376421071,
+ "seed": {
+  "t0": 2359.635635000188,
+  "period": 0.8166936,
+  "sig_t0": 0.002109,
+  "sig_p": 1.2e-05
+ },
+ "sectors": {
+  "11": [
+   "QLP",
+   1800
+  ],
+  "36": [
+   "QLP",
+   600
+  ],
+  "37": [
+   "QLP",
+   600
+  ],
+  "38": [
+   "QLP",
+   600
+  ],
+  "64": [
+   "SPOC",
+   120
+  ],
+  "90": [
+   "SPOC",
+   120
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 0.816752933603292,
+  "t0": 2359.635635000188,
+  "snr": 6.254795342932069,
+  "snr_any_phase": 7.868700322324737,
+  "snr_second_period": 6.18071903992969,
+  "delta_chi2_second": 0.9211769314153173,
+  "at_grid_edge": false,
+  "n_periods": 53,
+  "period_half_range": 9.6e-05,
+  "second_period": 0.8166565164979425
+ },
+ "snr_inverted": 3.371782501590428,
+ "status": "not_recovered"
+}

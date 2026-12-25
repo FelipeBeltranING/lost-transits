@@ -138,5 +138,5 @@
   "converged": false,
   "loss_ratio_new": 0.07012620415530456
  },
- "status": "not_converged"
+ "status": "recovered"
 }
