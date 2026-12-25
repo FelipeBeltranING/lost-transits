@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import lightcurves, literature, propagate, recover, vet
-from .process import companions, reassess, row_seed, safe_process
+from . import fit, lightcurves, literature, propagate, recover, vet
+from .process import companions, judge, reassess, row_seed, safe_process
 
 FITS = "results/fits"
 # rms of (fit - reference) / error for Kepler planets in the validation: errors are widened by
@@ -76,39 +76,53 @@ def _fit_ranks(first, last, workers, redo, out, retry, max_steps):
 
 
 def _null_job(a):
-    """Search signal-free data: the light curve with its transit removed, at random epochs."""
-    r, table = a
-    try:
-        data, _ = lightcurves.get(int(r.tid))
-        dur, s = float(r.pl_trandurh / 24), row_seed(r)
-        t, flat, sig, _ = recover.prepare(data, dur, companions(r, table),
-                                             float(r.pl_trandep * 1e-6))
-        rng = np.random.default_rng(zlib.crc32(b"null" + str(r.toi).encode()))
-        out = []
-        for _ in range(5):
-            # a wrong period and a random epoch, but the same number of trials and same noise
-            p = s["period"] * rng.uniform(1.05, 1.25)
-            t0 = s["t0"] + rng.uniform(0.15, 0.85) * p
-            h = recover.search(t, flat, sig, t0, p, s["sig_t0"], s["sig_p"], dur)
-            out.append(h["snr"])
-        return r.toi, out
-    except Exception:
-        return r.toi, []
+    """Search signal-free data: the light curve with its transits removed, at random epochs."""
+    r, table, f = a
+    q = json.loads(Path(f).read_text())["fit"]
+    data, _ = lightcurves.get(int(r.tid))
+    dur, depth, s = float(r.pl_trandurh / 24), float(r.pl_trandep * 1e-6), row_seed(r)
+    own = {"t0": q["t0_bjd"] - 2457000, "period": q["period"], "sig_t0": q["t0_err"],
+           "sig_p": q["period_err"], "dur": max(dur, q["duration_h"] / 24) * 1.2}
+    keep = ~recover.mask_other_planets(data["time"], [own])
+    data = {k: v[keep] for k, v in data.items()}
+    others = companions(r, table)
+    t, flat, sig, _ = recover.prepare(data, dur, others, depth)
+    rng = np.random.default_rng(zlib.crc32(b"null" + str(r.toi).encode()))
+    out = []
+    for i in range(5):
+        # another period and a random epoch, but the same number of trials and the same noise
+        p = s["period"] * rng.uniform(1.05, 1.25)
+        t0 = s["t0"] + rng.uniform(0, 1) * p
+        h = recover.search(t, flat, sig, t0, p, s["sig_t0"], s["sig_p"], dur)
+        w = {"toi": r.toi, "trial": i, "snr": h["snr"], "outcome": "not_recovered"}
+        if h["snr"] >= recover.MIN_SNR:
+            try:  # every check of the real pipeline except the sampling
+                c, *_ = fit.run(data, h, dur, depth, others, screen=lambda c: False)
+                w["outcome"] = judge(h, {**c, "converged": True})
+            except ValueError as err:
+                w["outcome"] = str(err)
+            if h["snr_any_phase"] ** 2 - h["snr"] ** 2 > recover.MIN_DELTA_CHI2:
+                w["outcome"] = "phase_conflict"
+        out.append(w)
+    return out
 
 
 def null_test(first, last, workers=8):
-    """Distribution of the best SNR where there is no planet: checks the detection threshold."""
+    """What the search and the checks do where there is no planet (accepted objects only)."""
     table, ranked = load_tables()
-    tois = ranked[ranked["rank"].between(first, last)].toi
-    rows = [job_rows(table, t) for t in tois]
+    rows = []
+    for t in ranked[ranked["rank"].between(first, last)].toi:
+        f = Path(FITS) / f"{t}.json"
+        if f.exists() and json.loads(f.read_text())["status"] == "recovered":
+            rows.append((*job_rows(table, t), str(f)))
     with ProcessPoolExecutor(workers) as ex:
-        res = list(ex.map(_null_job, rows))
-    d = pd.DataFrame([(t, s) for t, v in res for s in v], columns=["toi", "snr"])
+        d = pd.DataFrame([w for v in ex.map(_null_job, rows) for w in v])
     d.to_csv("results/null_search.csv", index=False)
     s = {"trials": len(d), "objects": int(d.toi.nunique()),
          "snr_p50_p90_p99_max": [float(x) for x in np.percentile(d.snr, [50, 90, 99, 100])],
          "false_alarm_rate_at_threshold": float((d.snr >= recover.MIN_SNR).mean()),
-         "threshold": recover.MIN_SNR}
+         "threshold": recover.MIN_SNR, "outcomes": d.outcome.value_counts().to_dict(),
+         "accepted": int((d.outcome == "recovered").sum())}
     Path("results/null_search.json").write_text(json.dumps(s, indent=2) + "\n")
     return s
 

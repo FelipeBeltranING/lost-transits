@@ -10,8 +10,8 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 - [x] Phase 5: refit of ranks 1-100, split among four agents
 - [x] Phase 6: independent refutation of ranks 1-100 (docs/refutation.md) and corrections
 - [x] Phase 7: ranks 101-1242; second refutation and corrections
-- [ ] Phase 8: longer chains for unconverged fits; third injection round; null test
-- [ ] Phase 9: final catalogue, figures, README, report
+- [x] Phase 8: longer chains for unconverged fits; third injection round; null test
+- [x] Phase 9: final catalogue, figures, README, report
 
 ## Decisions
 1. Validation runs before the top 100, so a faulty fit is fixed first.
@@ -36,7 +36,7 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
    artefacts. Added:
    depth clipping, window rejection, leave-one-out signal, depth consistency.
 12. Round 2 left 2 of 162; thresholds went from 16 to 25 (chi-square margin) and from
-   1e-4 to 1e-3 (depth probability). Because they were tuned on round 2, round 3 uses other stars.
+   1e-4 to 1e-3 (depth probability). Because they were tuned on round 2, round 3 uses other targets.
 13. Results are stored per object and reassessed with the current rules when the catalogue is built.
 14. After the first 100: timing convergence is enough to accept an ephemeris (R-hat of T0 and P
    below 1.01, others below 1.1), because grazing shapes mix very slowly.
@@ -45,7 +45,10 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
    each other. ExoFOP rows no longer count as literature.
 16. The second referee proved two periods twice too long. Added: depth at half phase, published
    multiples of the period, stricter absent-sector test, and the other fixes in docs/refutation.md.
-17. Round 3 of the injections runs with the rules frozen after both reviews.
+17. Round 3 of the injections ran with the rules frozen after both reviews: 1 of 155 accepted
+   ephemerides wrong by more than 5 errors (5.2).
+18. The first null test left the real transits in the data and gave 6% false alarms. With them
+   removed: 0.7% above the threshold and 1 of 1145 after the checks.
 
 ## Incidents
 - The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.

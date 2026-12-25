@@ -147,9 +147,15 @@ Transits with known ephemerides were injected into the real light curves. The fi
 errors with the right size but 8 ephemerides wrong by more than 5 quoted errors among 158 accepted objects,
 mostly caused by instrumental dips; the artefact checks above were added because of it. Second round: 200 injections, 162 accepted, **2 wrong by more than 5 quoted errors**. For the rest, the error divided by the quoted error has rms 1.02 for T0, 1.07 for P and 1.01 for the 2030 prediction (ideal: 1); the 68th percentiles, outliers included, are 0.96, 1.06 and 1.03.
 
+The thresholds were tightened after seeing that round, so it cannot be the final test. Third round, on other targets and with the rules frozen: 200 injections (4 could not be run), 155 accepted, **1 wrong by more than 5 quoted errors** (1 after the vetting flags, which set aside 9 accepted objects in all). For the rest, the error divided by the quoted error has rms 1.07 for T0, 1.08 for P and 1.07 for the 2030 prediction (ideal: 1); the 68th percentiles, outliers included, are 0.99, 1.02 and 1.00.
+
 ![Calibration](../figures/calibration.png)
 
+**The vetting flags are cautious.** In the third round they set aside 9 of 155 accepted injections, all with a correct
+ephemeris; 6 were `nonlinear_times`. In the catalogue 38 of 1,074 objects carry that flag, about the same rate, so most of
+them are probably noise and not real timing variations. The flag means "check", not "varies".
 
+**False alarms.** The same search was run 1,145 times at wrong periods and random epochs on 229 stars, with the known transits removed. The median best signal-to-noise is 3.1 and the 99th percentile 6.4; 0.7% of the trials exceed the threshold of 7. The number that also passes the consistency checks is 1 (0.09%).
 
 ![Detection](../figures/detection.png)
 

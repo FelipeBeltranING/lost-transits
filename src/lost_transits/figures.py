@@ -123,7 +123,7 @@ def detection(c, null):
     ax.text(7.3, ax.get_ylim()[1] * 0.95, "threshold", fontsize=9, va="top")
     ax.set(xlabel="Best box signal-to-noise (last bin: 40 or more)", ylabel="Percent of searches",
            title="Real signals against the search noise")
-    ax.legend(loc="center right")
+    ax.legend(loc="center", bbox_to_anchor=(0.6, 0.55))
     save(fig, "detection")
 
 

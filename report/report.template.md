@@ -135,6 +135,10 @@ mostly caused by instrumental dips; the artefact checks above were added because
 
 ![Calibration](../figures/calibration.png)
 
+**The vetting flags are cautious.** In the third round they set aside 9 of 155 accepted injections, all with a correct
+ephemeris; 6 were `nonlinear_times`. In the catalogue {nonlin} of {recovered} objects carry that flag, about the same rate, so most of
+them are probably noise and not real timing variations. The flag means "check", not "varies".
+
 {null_text}
 
 ![Detection](../figures/detection.png)

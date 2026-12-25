@@ -54,7 +54,9 @@ def calibration_text(d, name):
                    f"{int(bad.sum())} accepted objects in all)")
     rms = {c: float(np.sqrt(np.mean(g[c][~out] ** 2))) for c in ("z_t0", "z_period", "z_2030")}
     p68 = {c: float(np.percentile(g[c].abs(), 68.3)) for c in rms}
-    return (f"{name}: {len(d)} injections, {len(g)} accepted, **{int(out.sum())} wrong by more "
+    failed = int((d.outcome == "error").sum())
+    failed = f" ({failed} could not be run)" if failed else ""
+    return (f"{name}: {len(d)} injections{failed}, {len(g)} accepted, **{int(out.sum())} wrong by more "
             f"than 5 quoted errors**{flagged}. For the rest, the error divided by the quoted error "
             f"has rms {rms['z_t0']:.2f} for T0, {rms['z_period']:.2f} for P and "
             f"{rms['z_2030']:.2f} for the 2030 prediction (ideal: 1); the 68th percentiles, "
@@ -99,6 +101,7 @@ def values():
     zp68 = float(np.percentile(g.period_shift_sigma.abs(), 68.3))
     lost = clean[clean.loss_ratio > 1]
     v = against_literature(c) | {
+        "nonlin": int(c["flags"].fillna("").str.contains("nonlinear").sum()),
         "observe_rec": int(((c.action == "observe") & (c.status == "recovered")).sum()),
         "observe_sec": f"{g[g.action == 'observe'].n_sectors_available.median():.0f}",
         "miss": f"{(2 * norm.sf(1 / lost.loss_ratio)).sum():,.0f}",
@@ -168,17 +171,19 @@ def values():
         v["calib_text"] += (
             "\n\nThe thresholds were tightened after seeing that round, so it cannot be the final "
             "test. " + calibration_text(pd.read_csv(f),
-                                        "Third round, on other stars and with the rules frozen"))
+                                        "Third round, on other targets and with the rules frozen"))
     f = R / "null_search.json"
     v["null_text"] = ""
     if f.exists():
         n = json.loads(f.read_text())
         q = n["snr_p50_p90_p99_max"]
         v["null_text"] = (
-            f"The same search with {n['trials']} deliberately wrong ephemerides on "
-            f"{n['objects']} stars gives a median best signal-to-noise of {q[0]:.1f} and a 99th "
-            f"percentile of {q[2]:.1f}; {100 * n['false_alarm_rate_at_threshold']:.1f}% exceed the "
-            "threshold before the later consistency checks.")
+            f"**False alarms.** The same search was run {n['trials']:,} times at wrong periods and "
+            f"random epochs on {n['objects']} stars, with the known transits removed. The median "
+            f"best signal-to-noise is {q[0]:.1f} and the 99th percentile {q[2]:.1f}; "
+            f"{100 * n['false_alarm_rate_at_threshold']:.1f}% of the trials exceed the threshold "
+            f"of 7. The number that also passes the consistency checks is {n['accepted']} "
+            f"({100 * n['accepted'] / n['trials']:.2f}%).")
     f = Path("docs/refutation.md")
     v["refute_text"] = f.read_text(encoding="utf-8") if f.exists() else ""
     return v

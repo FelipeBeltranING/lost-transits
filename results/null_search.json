@@ -1,0 +1,20 @@
+{
+  "trials": 1145,
+  "objects": 229,
+  "snr_p50_p90_p99_max": [
+    3.101662521441408,
+    4.25798271277543,
+    6.386455777646663,
+    12.288224004872596
+  ],
+  "false_alarm_rate_at_threshold": 0.0069868995633187774,
+  "threshold": 7.0,
+  "outcomes": {
+    "not_recovered": 1137,
+    "phase_conflict": 5,
+    "weak_fit": 1,
+    "recovered": 1,
+    "inconsistent_signal": 1
+  },
+  "accepted": 1
+}
