@@ -1,0 +1,78 @@
+"""Synthetic light curves with known ephemerides, through the same code as real targets."""
+
+import numpy as np
+import pytest
+
+from lost_transits import fit, lightcurves, recover
+
+P, T0, DUR, K = 3.70012, 1501.234, 0.11, 0.045
+
+
+def synthetic(noise=4e-4, k=K, seed=3, sectors=((1500, 1), (2230, 28), (2960, 55)), exp=600):
+    rng = np.random.default_rng(seed)
+    t = np.concatenate([np.arange(a, a + 26, exp / 86400) for a, _ in sectors])
+    s = np.concatenate([np.full(len(np.arange(a, a + 26, exp / 86400)), n) for a, n in sectors])
+    x = (t - T0 + P / 2) % P - P / 2
+    # average the model over the exposure, as the detector does
+    sub = np.linspace(-0.5, 0.5, 11) * exp / 86400
+    f = np.mean([fit.shape(k, 0.3, DUR, P, 0.3, 0.35, x + d) for d in sub], axis=0)
+    f = f * (1 + 2e-3 * np.sin(2 * np.pi * t / 9.0)) + rng.normal(0, noise, len(t))
+    return {"time": t, "flux": f, "err": np.full(len(t), noise), "sector": s,
+            "exptime": np.full(len(t), float(exp))}
+
+
+SEED = {"t0": T0 + 0.004, "period": P + 0.0035, "sig_t0": 0.004, "sig_p": 0.002}
+
+
+def find(d, **kw):
+    s = {**SEED, **kw}
+    t, f, sig, _ = recover.prepare(d, DUR)
+    return recover.search(t, f, sig, s["t0"], s["period"], s["sig_t0"], s["sig_p"], DUR)
+
+
+def test_shape_duration_and_depth():
+    x = np.linspace(-0.1, 0.1, 4001)
+    m = fit.shape(K, 0.3, DUR, P, 0.3, 0.35, x)
+    assert np.ptp(x[m < 1]) == pytest.approx(DUR, rel=2e-3)
+    assert 1 - m.min() == pytest.approx(K**2, rel=0.3)
+
+
+def test_search_recovers_a_drifted_period():
+    h = find(synthetic())
+    n = (2960 - T0) / P
+    assert h["snr"] > 20
+    assert abs(h["period"] - P) * n < DUR / 2
+    assert abs((h["t0"] - T0 + P / 2) % P - P / 2) < DUR / 2
+
+
+def test_search_does_not_find_a_transit_in_noise():
+    assert find(synthetic(k=1e-4))["snr"] < recover.MIN_SNR
+
+
+def test_binning_never_mixes_sectors():
+    t = np.array([1.0, 1.001, 1.002, 1.003])
+    _, _, n, s = recover.bin_time(t, np.ones(4), np.array([1, 1, 2, 2]), 0.1)
+    assert list(n) == [2, 2] and list(s) == [1, 2]
+
+
+def test_product_choice():
+    def p(author, sector, exp, end="_lc.fits"):
+        return {"provenance_name": author, "sequence_number": sector, "t_exptime": exp,
+                "dataURL": f"mast:x{end}"}
+    c = lightcurves.choose([p("QLP", 1, 1800, "_llc.fits"), p("SPOC", 1, 120), p("QLP", 2, 600,
+                            "_llc.fits"), p("TESS-SPOC", 2, 600), p("SPOC", 3, 20, "_fast-lc.fits"),
+                            p("SPOC", 1, 120, "_dvt.fits"), p("OTHER", 4, 120)])
+    assert {s: v["provenance_name"] for s, v in c.items()} == {1: "SPOC", 2: "TESS-SPOC"}
+
+
+@pytest.mark.slow
+def test_fit_is_accurate_and_converged():
+    d = synthetic()
+    o, x, f, _ = fit.run(d, find(d), DUR, K**2, rng=np.random.default_rng(5))
+    n = np.round((o["t0_bjd"] - 2457000 - T0) / P)
+    assert o["converged"]
+    assert abs(o["t0_bjd"] - 2457000 - T0 - n * P) < 4 * o["t0_err"]
+    assert abs(o["period"] - P) < 4 * o["period_err"]
+    assert o["rp_rs"] == pytest.approx(K, abs=0.006)
+    # epoch chosen at the data centre: T0 and P nearly uncorrelated
+    assert abs(o["cov_t0_period"]) < 0.5 * o["t0_err"] * o["period_err"]

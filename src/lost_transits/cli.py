@@ -9,6 +9,7 @@ def cmd_fetch(a):
     from . import fetch
     for name in fetch.QUERIES:
         print(name, json.dumps(fetch.fetch(name)))
+    print("exoclock", json.dumps(fetch.fetch_exoclock()))
 
 
 def cmd_rank(a):
@@ -36,12 +37,63 @@ def cmd_rank(a):
     print(json.dumps(s, indent=2))
 
 
+def cmd_download(a):
+    from .download import by_rank
+    by_rank(a.first, a.last, workers=a.workers)
+
+
+def cmd_validate(a):
+    from .validate import validate
+    d, s = validate(a.workers)
+    print(d.round(3).to_string())
+    print(json.dumps(s, indent=2))
+
+
+def cmd_fit(a):
+    from .batch import fit_ranks
+    fit_ranks(a.first, a.last, a.workers, a.redo, a.out)
+
+
+def cmd_null(a):
+    from .batch import null_test
+    print(json.dumps(null_test(a.first, a.last, a.workers), indent=2))
+
+
+def cmd_calibrate(a):
+    from .calibrate import calibrate
+    print(json.dumps(calibrate(a.first, a.last, a.trials, a.workers)[1], indent=2))
+
+
+def cmd_catalog(a):
+    from .batch import catalog
+    print(json.dumps(catalog()[1], indent=2))
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="lost-transits", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("fetch", help="download the TOI and published-planet tables"
                    ).set_defaults(func=cmd_fetch)
     sub.add_parser("rank", help="propagate to 2030, classify and rank").set_defaults(func=cmd_rank)
+    d = sub.add_parser("download", help="download all sectors for a range of ranks")
+    d.set_defaults(func=cmd_download)
+    f = sub.add_parser("fit", help="recover and refit a range of ranks (resumes by default)")
+    f.add_argument("--redo", action="store_true", help="refit objects that already have a result")
+    f.add_argument("--out", default="results/fits")
+    f.set_defaults(func=cmd_fit)
+    n = sub.add_parser("null-test", help="false-alarm rate of the search")
+    n.set_defaults(func=cmd_null)
+    c = sub.add_parser("calibrate", help="inject known transits and test the timing errors")
+    c.add_argument("--trials", type=int, default=1)
+    c.set_defaults(func=cmd_calibrate)
+    for q in (d, f, n, c):
+        q.add_argument("first", type=int)
+        q.add_argument("last", type=int)
+    sub.add_parser("catalog", help="write catalog.csv").set_defaults(func=cmd_catalog)
+    v = sub.add_parser("validate", help="refit ten planets with precise reference ephemerides")
+    v.set_defaults(func=cmd_validate)
+    for q in (d, f, n, c, v):
+        q.add_argument("--workers", type=int, default=8)
     return p
 
 

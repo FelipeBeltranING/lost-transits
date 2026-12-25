@@ -14,5 +14,12 @@
     "rows": 36536,
     "downloaded_utc": "2026-12-25T07:10:05+00:00",
     "sha256": "8a010a6bab69fd60c8b665428826a54572cb66509ffdfa5ef677c31abd69a13b"
+  },
+  "exoclock": {
+    "url": "https://www.exoclock.space/database/planets_json",
+    "bytes": 1672176,
+    "rows": 776,
+    "sha256": "d6e4f3923e100c89eb0793a8b21af977d9fbdff9c564dd00f783fc81e3cc9141",
+    "downloaded_utc": "2026-12-25T07:27:48+00:00"
   }
 }

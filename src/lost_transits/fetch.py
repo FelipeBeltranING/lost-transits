@@ -8,6 +8,7 @@ from pathlib import Path
 import requests
 
 TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
+EXOCLOCK = "https://www.exoclock.space/database/planets_json"
 QUERIES = {
     "toi": "select * from toi",
     "ps": (
@@ -49,3 +50,19 @@ def fetch(name, raw_dir="data/raw", manifest="data/manifest.json"):
     path = raw / f"{name}.csv"
     path.write_bytes(resp.content)
     return record(name, path, QUERIES[name], manifest)
+
+
+def fetch_exoclock(raw_dir="data/raw", manifest="data/manifest.json"):
+    """ExoClock's public ephemeris database (JSON), used as a second reference."""
+    resp = requests.get(EXOCLOCK, timeout=300)
+    resp.raise_for_status()
+    n = len(resp.json())
+    path = Path(raw_dir) / "exoclock.json"
+    path.write_bytes(resp.content)
+    m = Path(manifest)
+    data = json.loads(m.read_text()) if m.exists() else {}
+    data["exoclock"] = {
+        "url": EXOCLOCK, "bytes": path.stat().st_size, "rows": n, "sha256": sha256(path),
+        "downloaded_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}
+    m.write_text(json.dumps(data, indent=2) + "\n")
+    return data["exoclock"]
