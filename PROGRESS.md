@@ -12,6 +12,7 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 - [x] Phase 7: ranks 101-1242; second refutation and corrections
 - [x] Phase 8: longer chains for unconverged fits; third injection round; null test
 - [x] Phase 9: final catalogue, figures, README, report
+- [x] Phase 10: presentation (README, light and dark figures, citation file), release v1.0.0
 
 ## Decisions
 1. Validation runs before the top 100, so a faulty fit is fixed first.

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "lost-transits: TESS candidates whose ephemerides will not survive to 2030"
+message: "If you use the catalogue or the code, please cite it as below, together with the NASA Exoplanet Archive, MAST (TESS) and ExoClock."
+type: software
+authors:
+  - alias: FelipeBeltranING
+    name: FelipeBeltranING
+version: 1.0.0
+date-released: 2026-12-25
+license: MIT
+repository-code: "https://github.com/FelipeBeltranING/lost-transits"
+keywords: [exoplanets, TESS, transits, ephemerides, astronomy]

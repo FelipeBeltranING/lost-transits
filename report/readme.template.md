@@ -1,45 +1,99 @@
 # lost-transits
 
 [![tests](https://github.com/FelipeBeltranING/lost-transits/actions/workflows/tests.yml/badge.svg)](https://github.com/FelipeBeltranING/lost-transits/actions/workflows/tests.yml)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
 
 **Which TESS planet candidates will have lost their transit by 1 January 2030, and which should be observed first?**
 
-A transit is called lost when the uncertainty of its predicted time (1 sigma) is larger than half its duration: a
-telescope pointed at the predicted time could miss it. Using the NASA Exoplanet Archive table of {date}:
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/example_dark.png">
+  <img alt="Light curve of TOI-2601.01: the transit happens hours before the time predicted by the TOI table" src="figures/example.png">
+</picture>
+
+Every planet candidate has a predicted time for its next transit. The error of that prediction grows with each
+orbit, until a telescope pointed at the right star looks at the wrong hour. We call a transit **lost** when the
+1-sigma error of its time is larger than half its duration.
+
+## Answer
+
+**{lost_clean} of {clean} objects ({lost_pct}%) will be lost on 1 January 2030**, according to the NASA Exoplanet Archive
+table of {date}. We refitted the {processed} that can be ranked, using every TESS sector available. Most need no telescope:
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/outcome_dark.png">
+  <img alt="{use_new} objects fixed here with archival TESS data, {observe} to observe again, {review} to check by hand first, {use_published} already fixed in the literature" src="figures/outcome.png">
+</picture>
+
+First in line for new observations:
+
+{first_table}
+
+The order weighs urgency, small radius, a bright star and transit depth. The weights are a choice: preferring large
+planets changes almost the whole top 100. [All {observe} are in the catalogue](catalog.csv).
+
+<details>
+<summary>How the {included} objects divide</summary>
 
 | | Objects |
 |---|---|
 | Candidates and planets examined (PC, APC, CP, KP) | {included} |
-| Not evaluable (missing or zero inputs), counted apart | {unusable} |
+| Not evaluable: missing or zero inputs, never filled in | {unusable} |
 | Implausible inputs, counted apart | {suspect} |
 | **Lost in 2030** | **{lost_clean} of {clean} ({lost_pct}%)** |
 | Lost, but without a usable radius: listed in `results/unranked.csv` | {unranked} |
-| Ranked and refitted with all TESS sectors | {processed} |
+| Ranked and refitted | {processed} |
 | Safe again with our new ephemeris | {use_new} ({rescued} had no usable published one) |
-| Solved by an ephemeris already published | {use_published} |
-| Still need new observations | {observe} |
-| Need a human look first | {review} |
 
-![Uncertainty in 2030 against half the duration](figures/threshold.png)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="figures/threshold_dark.png">
+  <img alt="Timing error in 2030 against half the transit duration, for every object" src="figures/threshold.png">
+</picture>
 
-- **[Report](report/report.md)**: method, validation, results, limitations and related work.
-- **[catalog.csv](catalog.csv)**: ranking, action, and corrected ephemerides. [Column guide](docs/catalog-columns.md).
+</details>
 
-The loss criterion and the idea of ranking stale TESS ephemerides are not new; see Zellem et al. (2020) and
-Section 7 of the report.
+## Use the catalogue
 
-## Using the catalogue
-
-Filter by `action`:
+[`catalog.csv`](catalog.csv) has one row per ranked object. Start with the column `action`
+([guide to all columns](docs/catalog-columns.md)):
 
 | Action | Meaning |
 |---|---|
-| `use_new_ephemeris` | Refit accepted and safe for 2030 even with errors 1.4 times larger. Use `new_period`, `new_t0_bjd`, `cov_t0_period` |
+| `use_new_ephemeris` | Our refit is safe for 2030, even with errors 1.4 times larger |
 | `use_published_ephemeris` | The TOI table is out of date, the literature is not. See `lit_name`, `lit_reference` |
 | `observe` | Needs new transits. `observe_order` gives the priority |
-| `review_first` | No clean linear signal, or known timing variations. See `status` and `flags` before asking for telescope time |
+| `review_first` | No clean linear signal, or known timing variations. Read `status` and `flags` before asking for telescope time |
 
-Times are BJD in TDB. A recovered signal is not a confirmed planet.
+Next transit of an object, with its error:
+
+```python
+import math
+import pandas as pd
+
+row = pd.read_csv("catalog.csv", dtype={"toi": str}).set_index("toi").loc["2601.01"]
+now = 2461500.0  # BJD in TDB
+
+n = math.ceil((now - row.new_t0_bjd) / row.new_period)
+time = row.new_t0_bjd + n * row.new_period
+error = math.sqrt(row.new_t0_err**2 + (n * row.new_period_err)**2 + 2 * n * row.cov_t0_period)
+print(f"{time:.4f} +/- {error * 1440:.1f} min")
+```
+
+## How far to trust it
+
+| Check | Result |
+|---|---|
+| Injected transits, rules frozen beforehand | {inj_bad} of {inj_ok} accepted ephemerides wrong by more than 5 quoted errors |
+| Searches where there is no planet | {null_bad} of {null_n} accepted |
+| Ten confirmed planets | 9 recovered, 1 flagged as ambiguous. Three of the 9 differ from their reference by about 2.5 sigma or more |
+| Independent review | Two rounds by separate AI agents with their own code; [their findings](report/report.md#9-independent-review) were corrected |
+
+- A recovered signal is not a confirmed planet.
+- The ephemerides are linear. Planets with timing variations are flagged, not modelled.
+- The loss criterion and the idea of ranking stale TESS ephemerides are not new: see Zellem et al. (2020) and the
+  [related work](report/report.md#7-related-work-and-what-is-not-new).
+
+The **[report](report/report.md)** has the method, the validation, the limitations and the references.
 
 ## Reproduce
 
@@ -83,6 +137,8 @@ docs/                literature notes, column guide, instructions given to the r
 PROGRESS.md          log of decisions
 ```
 
-## Licence
+## Cite and licence
 
-MIT for the code. Data come from the NASA Exoplanet Archive, MAST (TESS) and ExoClock; cite them if you use the catalogue.
+To cite this work, use the "Cite this repository" button on GitHub ([CITATION.cff](CITATION.cff)). The code is under the
+[MIT licence](LICENSE). The data come from the NASA Exoplanet Archive, MAST (TESS) and ExoClock: cite them too if you use
+the catalogue.

@@ -151,6 +151,10 @@ def values():
             (r.rank, r.toi, r.tfopwg_disp, num(r.pl_rade), num(r.st_tmag), num(r.loss_ratio),
              num(r.loss_ratio_new), r.status.replace("_", " ")) for r in
             obs.itertuples()),
+        "first_table": "| | TOI | Radius (Earth) | TESS magnitude | Error in 2030 / half duration |"
+        "\n|---|---|---|---|---|\n" + table(
+            (i, r.toi, num(r.pl_rade), num(r.st_tmag), num(r.loss_ratio, "{:.0f}"))
+            for i, r in enumerate(obs.head(5).itertuples(), 1)),
         "review_table": "| Rank | TOI | Type | Sectors | Search S/N | Outcome | Flags |\n"
         "|---|---|---|---|---|---|---|\n" + table(
             (r.rank, r.toi, r.tfopwg_disp, num(r.n_sectors_available, "{:.0f}"), num(r.search_snr),
@@ -185,6 +189,11 @@ def values():
             f"{100 * n['false_alarm_rate_at_threshold']:.1f}% of the trials exceed the threshold "
             f"of 7. The number that also passes the consistency checks is {n['accepted']} "
             f"({100 * n['accepted'] / n['trials']:.2f}%).")
+    j = pd.read_csv(R / "injections.csv")
+    j = j[j.outcome == "recovered"]
+    n = json.loads((R / "null_search.json").read_text())
+    v |= {"inj_ok": len(j), "inj_bad": int((j[["z_t0", "z_2030"]].abs() > 5).any(axis=1).sum()),
+          "null_n": f"{n['trials']:,}", "null_bad": n["accepted"]}
     f = Path("docs/refutation.md")
     v["refute_text"] = f.read_text(encoding="utf-8") if f.exists() else ""
     return v

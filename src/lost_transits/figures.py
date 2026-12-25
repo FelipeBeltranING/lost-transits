@@ -12,12 +12,19 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
-INK, MUTED, GRID, QUIET = "#191919", "#666666", "#e6e6e6", "#c4c4c4"
+LIGHT = {"INK": "#191919", "MUTED": "#666666", "GRID": "#e6e6e6", "QUIET": "#c4c4c4",
+         "PAPER": "#ffffff", "SUFFIX": ""}
+DARK = {"INK": "#e6edf3", "MUTED": "#9da7b3", "GRID": "#262c36", "QUIET": "#59626e",
+        "PAPER": "#0d1117", "SUFFIX": "_dark"}  # GitHub's dark background
+INK, MUTED, GRID, QUIET, PAPER, SUFFIX = LIGHT.values()
 OUT = Path("figures")
+EXAMPLE = "2601.01"  # a bright, unconfirmed candidate with a deep transit and a typical drift
 
 
-def style():
+def style(theme=None):
+    globals().update(theme or LIGHT)
     plt.rcParams.update({
+        "figure.facecolor": PAPER, "axes.facecolor": PAPER, "savefig.facecolor": PAPER,
         "font.size": 10, "axes.edgecolor": QUIET, "axes.labelcolor": INK, "text.color": INK,
         "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
         "axes.spines.right": False, "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.7,
@@ -28,8 +35,69 @@ def style():
 
 def save(fig, name):
     OUT.mkdir(exist_ok=True)
-    fig.savefig(OUT / f"{name}.png")
+    fig.savefig(OUT / f"{name}{SUFFIX}.png")
     plt.close(fig)
+
+
+def example(c, toi=EXAMPLE):
+    """The last observed transits of one TOI, against the time given by the TOI table."""
+    from . import lightcurves, recover
+    r = c[c.toi == toi].iloc[0]
+    if not Path(f"data/lc/{int(r.tid)}.npz").exists():
+        return  # light curves are not in git; the stored figure stays
+    data, _ = lightcurves.get(int(r.tid))
+    dur, t0, old0 = r.pl_trandurh / 24, r.new_t0_bjd - 2457000, r.pl_tranmid - 2457000
+    t, flat, _, sec = recover.prepare(data, dur)
+    keep = sec == sec[sec < 1000].max()
+    t, flat = t[keep], flat[keep]
+    n = np.round((t - t0) / r.new_period)
+    k = np.round((t0 + n * r.new_period - old0) / r.new_period)  # same transit, old ephemeris
+    x = (t - old0 - k * r.pl_orbper) * 24
+    true = np.median(t0 + n * r.new_period - old0 - k * r.pl_orbper) * 24
+    near = np.abs(x) < 12
+    x, y = x[near], (flat[near] - 1) * 100
+    b = np.arange(-12, 12.01, 0.25)
+    i = np.digitize(x, b)
+    m = np.array([[x[i == j].mean(), y[i == j].mean()] for j in np.unique(i)])
+
+    fig, ax = plt.subplots(figsize=(9, 3.5))
+    half = r.pl_trandurh / 2
+    ax.axvspan(-half, half, color=ORANGE, alpha=0.22, lw=0)
+    ax.scatter(x, y, s=5, color=QUIET, alpha=0.7, lw=0)
+    ax.plot(m[:, 0], m[:, 1], "o", color=BLUE, ms=5)
+    low = y.min() * 1.12
+    top = 0.32 * -low
+    ax.text(0, top * 0.93, "where the TOI table\nsays to look", ha="center", va="top", fontsize=10)
+    ax.text(true, top * 0.93, "where the transit\nreally was", ha="center", va="top", fontsize=10)
+    ax.annotate("", (true, low * 0.55), (-half, low * 0.55),
+                arrowprops={"arrowstyle": "->", "color": INK, "lw": 1.2})
+    ax.text((true - half) / 2 + half * 0.4, low * 0.53, f"{abs(true):.1f} hours early",
+            ha="center", va="bottom", fontsize=10)
+    year = 2000 + (np.median(t) + 2457000 - 2451545) / 365.25
+    ax.set(xlim=(-12, 12), ylim=(low, top), xlabel="Hours from the predicted mid-transit",
+           ylabel="Brightness change [%]",
+           title=f"TOI-{toi}, TESS sector {int(sec[keep][0])} ({int(year)})")
+    ax.grid(axis="x", visible=False)
+    save(fig, "example")
+
+
+def outcome(c):
+    """What to do with the ranked objects: one bar, every part labelled."""
+    n = c.action.value_counts()
+    parts = [("use_new_ephemeris", BLUE, "Fixed here with\narchival TESS data"),
+             ("observe", ORANGE, "Observe\nagain"),
+             ("review_first", QUIET, "Check by\nhand first"),
+             ("use_published_ephemeris", AQUA, "Already fixed in\nthe literature")]
+    fig, ax = plt.subplots(figsize=(9, 1.9))
+    left, total = 0, sum(n[k] for k, _, _ in parts)
+    for k, col, lab in parts:
+        ax.barh(0, n[k], left=left, color=col, height=0.5, edgecolor=PAPER, lw=2)
+        ax.text(left + 6, 0.36, f"{n[k]:,}", fontsize=17, fontweight="bold", va="bottom")
+        ax.text(left + 6, -0.36, lab, fontsize=9, color=MUTED, va="top")
+        left += n[k]
+    ax.set(xlim=(0, total * 1.1), ylim=(-0.95, 0.85))
+    ax.axis("off")
+    save(fig, "outcome")
 
 
 def threshold(t):
@@ -128,12 +196,16 @@ def detection(c, null):
 
 
 def make_all():
-    style()
     s = json.loads(Path("results/summary.json").read_text())
-    threshold(pd.read_csv("results/propagated.csv"))
+    t = pd.read_csv("results/propagated.csv")
+    c = pd.read_csv("catalog.csv", dtype={"toi": str})
+    for theme in (DARK, LIGHT):  # the README shows the version that suits the reader
+        style(theme)
+        example(c)
+        outcome(c)
+        threshold(t)
     sensitivity(s)
     validation(pd.read_csv("results/validation/validation.csv"))
-    c = pd.read_csv("catalog.csv")
     before_after(c)
     for path, f in (("results/injections.csv", calibration),
                     ("results/null_search.csv", lambda d: detection(c, d))):

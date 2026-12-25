@@ -16,6 +16,16 @@ already solved in the literature, **876 objects need a catalogue update and no t
 152 still need new observations, and 214 have no clean linear signal in the TESS data, or known timing variations,
 and should be examined by hand first. Neither the loss criterion nor the propagation is new (Sec. 7).
 
+**Contents:** [1. Data](#1-data) · [2. Loss criterion](#2-loss-criterion) ·
+[3. Lost or out of date?](#3-is-it-lost-or-only-out-of-date-in-one-table) · [4. Priority](#4-priority) · [5. Refit](#5-refit) ·
+[6. What to observe first](#6-what-to-observe-first) · [7. Related work](#7-related-work-and-what-is-not-new) ·
+[8. Limitations](#8-limitations) · [9. Independent review](#9-independent-review) · [References](#references)
+
+![A lost transit](../figures/example.png)
+
+*A lost transit. The TOI table places it in the shaded band; the points are the transits observed in that sector,
+aligned with the prediction (grey: data; blue: 15-minute means).*
+
 ## 1. Data
 
 - **TOI table**, NASA Exoplanet Archive TAP service, 8,183 rows, downloaded 2026-12-25
@@ -34,7 +44,7 @@ and should be examined by hand first. Neither the loss criterion nor the propaga
 
 N is the number of orbits from `pl_tranmid` to the first transit at or after 2030-01-01T00:00, and
 
-    sigma_T = sqrt(sigma_T0^2 + (N sigma_P)^2).
+$$\sigma_T = \sqrt{\sigma_{T_0}^2 + (N\,\sigma_P)^2}$$
 
 An object is lost when sigma_T > duration / 2. **The covariance between T0 and P is ignored**, because
 the table does not publish it. The exact expression adds 2 N cov(T0, P). The term is positive when
