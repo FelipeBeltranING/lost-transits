@@ -9,6 +9,7 @@ import numpy as np
 from . import fit, lightcurves, recover
 from .timesys import bjd_to_btjd
 
+MIN_DEPTH_P = 1e-3  # chi-square probability that all transits share one depth
 MIN_LOO_SNR = 4.0  # signal left after removing the strongest transit
 
 STATUSES = {
@@ -44,7 +45,7 @@ def judge(h, res):
         return "ambiguous_period"
     if res["fit_snr"] < recover.MIN_SNR:
         return "weak_fit"
-    if res["snr_without_strongest"] < MIN_LOO_SNR or (res["depth_p"] or 0) < 1e-4:
+    if res["snr_without_strongest"] < MIN_LOO_SNR or (res["depth_p"] or 0) < MIN_DEPTH_P:
         return "inconsistent_signal"
     return "recovered" if res["converged"] else "not_converged"
 

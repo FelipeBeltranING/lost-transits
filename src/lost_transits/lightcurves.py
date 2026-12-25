@@ -130,7 +130,8 @@ def get(tic, lc_dir="data/lc"):
         data = {k: a[order].astype(d) for k, a, d in zip(keys, arr, kinds, strict=True)}
     else:
         data = {k: np.array([]) for k in ("time", "flux", "err", "sector", "exptime")}
-    if not log["failed"]:  # cache only complete downloads
+    # network failures are retried next time; files that are unusable are not
+    if all(v["error"].startswith("ValueError") for v in log["failed"].values()):
         np.savez_compressed(npz, **data)
         meta.write_text(json.dumps(log, indent=1))
     log["sectors"] = {str(k): v for k, v in log["sectors"].items()}

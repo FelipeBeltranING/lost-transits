@@ -11,3 +11,4 @@ data/lc/
 data/mast_cache/
 results/chains/
 *.log
+results/**/chains/

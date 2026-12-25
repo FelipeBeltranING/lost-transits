@@ -66,6 +66,12 @@
   "n_points": 5956,
   "n_transits": 83,
   "n_sectors": 6,
+  "n_windows": 83,
+  "n_windows_rejected": 0,
+  "snr_without_strongest": 41.053692992402276,
+  "depth_chi2": 66.18879872054127,
+  "depth_dof": 82,
+  "depth_p": 0.8981987867146471,
   "linearity": {
    "chi2": 2.07590269400166,
    "dof": 4,

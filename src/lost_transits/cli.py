@@ -48,8 +48,8 @@ def cmd_download(a):
 
 
 def cmd_validate(a):
-    from .validate import validate
-    d, s = validate(a.workers)
+    from .validate import extended, validate
+    d, s = extended(workers=a.workers) if a.extended else validate(a.workers)
     print(d.round(3).to_string())
     print(json.dumps(s, indent=2))
 
@@ -104,6 +104,7 @@ def build_parser():
     sub.add_parser("catalog", help="write catalog.csv").set_defaults(func=cmd_catalog)
     sub.add_parser("figures", help="draw every figure").set_defaults(func=cmd_figures)
     v = sub.add_parser("validate", help="refit ten planets with precise reference ephemerides")
+    v.add_argument("--extended", action="store_true", help="40 Kepler planets instead")
     v.set_defaults(func=cmd_validate)
     for q in (d, f, n, c, v):
         q.add_argument("--workers", type=int, default=8)

@@ -10,7 +10,7 @@ from scipy.ndimage import median_filter
 
 MIN_SNR = 7.0
 MAX_DEPTH_FACTOR = 2.5  # dips deeper than this times the catalogue depth are artefacts
-MIN_DELTA_CHI2 = 16.0  # best period must beat the next separate one by this much
+MIN_DELTA_CHI2 = 25.0  # best period must beat the next separate one by this much
 
 
 def bin_time(t, f, sector, width):
