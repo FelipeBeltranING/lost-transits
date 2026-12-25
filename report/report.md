@@ -143,8 +143,8 @@ safe only if it stays below the threshold with errors 1.4 times larger** (`loss_
 ### 5.2 Are the errors honest?
 
 Transits with known ephemerides were injected into the real light curves. The first round showed
-errors with the right size but 5 wrong periods among 158 accepted objects, caused by instrumental dips; the
-artefact checks above were added because of it. Second round: 200 injections, 162 accepted, **2 with a wrong period**. Pulls (error divided by quoted error) should have rms 1: T0 5.15, P 7.01, 2030 prediction 3.02; the 68th percentiles of their absolute values are 0.96, 1.06 and 1.03.
+errors with the right size but 8 ephemerides wrong by more than 5 quoted errors among 158 accepted objects,
+mostly caused by instrumental dips; the artefact checks above were added because of it. Second round: 200 injections, 162 accepted, **2 wrong by more than 5 quoted errors**. For the rest, the error divided by the quoted error has rms 1.02 for T0, 1.07 for P and 1.01 for the 2030 prediction (ideal: 1); the 68th percentiles, outliers included, are 0.96, 1.06 and 1.03.
 
 ![Calibration](../figures/calibration.png)
 

@@ -129,8 +129,8 @@ safe only if it stays below the threshold with errors 1.4 times larger** (`loss_
 ### 5.2 Are the errors honest?
 
 Transits with known ephemerides were injected into the real light curves. The first round showed
-errors with the right size but {r1_wrong} wrong periods among {r1_rec} accepted objects, caused by instrumental dips; the
-artefact checks above were added because of it. {calib_text}
+errors with the right size but {r1_wrong} ephemerides wrong by more than 5 quoted errors among {r1_rec} accepted objects,
+mostly caused by instrumental dips; the artefact checks above were added because of it. {calib_text}
 
 ![Calibration](../figures/calibration.png)
 

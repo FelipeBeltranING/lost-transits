@@ -40,20 +40,26 @@ def lost_with_correlation(t, rho):
     return int((s > c.half_duration_days).sum())
 
 
-def calibration_text(s, name):
-    a, rec = s["all"], s["outcomes"].get("recovered", 0)
-    n = sum(s["outcomes"].values())
-    flagged = ""
-    if "flagged" in s:
-        flagged = (f" ({s['wrong_period_after_flags']} left after the vetting flags, which also "
-                   f"set aside {s['flagged']} accepted objects in all)")
-    return (f"{name}: {n} injections, {rec} accepted, "
-            f"**{s['wrong_period_among_recovered']} with a wrong period**{flagged}. "
-            f"Pulls (error divided by quoted error) should have rms 1: T0 "
-            f"{a['z_t0']['rms']:.2f}, P {a['z_period']['rms']:.2f}, 2030 prediction "
-            f"{a['z_2030']['rms']:.2f}; the "
-            f"68th percentiles of their absolute values are {a['z_t0']['p68_abs']:.2f}, "
-            f"{a['z_period']['p68_abs']:.2f} and {a['z_2030']['p68_abs']:.2f}.")
+def wrong(g):
+    """Accepted injections whose ephemeris misses the truth by more than 5 quoted errors."""
+    return (g[["z_t0", "z_2030"]].abs() > 5).any(axis=1)
+
+
+def calibration_text(d, name):
+    g = d[d.outcome == "recovered"]
+    out, flagged = wrong(g), ""
+    if "flags" in g:
+        bad = g["flags"].fillna("") != ""
+        flagged = (f" ({int((out & ~bad).sum())} after the vetting flags, which set aside "
+                   f"{int(bad.sum())} accepted objects in all)")
+    rms = {c: float(np.sqrt(np.mean(g[c][~out] ** 2))) for c in ("z_t0", "z_period", "z_2030")}
+    p68 = {c: float(np.percentile(g[c].abs(), 68.3)) for c in rms}
+    return (f"{name}: {len(d)} injections, {len(g)} accepted, **{int(out.sum())} wrong by more "
+            f"than 5 quoted errors**{flagged}. For the rest, the error divided by the quoted error "
+            f"has rms {rms['z_t0']:.2f} for T0, {rms['z_period']:.2f} for P and "
+            f"{rms['z_2030']:.2f} for the 2030 prediction (ideal: 1); the 68th percentiles, "
+            f"outliers included, are {p68['z_t0']:.2f}, {p68['z_period']:.2f} and "
+            f"{p68['z_2030']:.2f}.")
 
 
 def values():
@@ -140,15 +146,14 @@ def values():
         "kn": k["n"], "krec": k["status"].get("recovered", 0),
         "kmed_h": f"{k['holczer']['median_z']:+.2f}", "kmed_d": f"{k['dr25']['median_z']:+.2f}",
         "krms_h": f"{k['holczer']['rms_z']:.2f}", "krms_d": f"{k['dr25']['rms_z']:.2f}",
-        "r1_wrong": int(r1.wrong_period.astype(bool).sum()), "r1_rec": len(r1),
+        "r1_wrong": int(wrong(r1).sum()), "r1_rec": len(r1),
     }
-    r2 = json.loads((R / "calibration/round2.json").read_text())
-    v["calib_text"] = calibration_text(r2, "Second round")
-    f = R / "injections.json"
+    v["calib_text"] = calibration_text(pd.read_csv(R / "calibration/round2.csv"), "Second round")
+    f = R / "injections.csv"
     if f.exists():
         v["calib_text"] += (
             "\n\nThe thresholds were tightened after seeing that round, so it cannot be the final "
-            "test. " + calibration_text(json.loads(f.read_text()),
+            "test. " + calibration_text(pd.read_csv(f),
                                         "Third round, on other stars and with the rules frozen"))
     f = R / "null_search.json"
     v["null_text"] = ""

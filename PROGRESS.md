@@ -32,9 +32,10 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
    planets. References were not swapped after seeing the result. A further test on 14 Kepler
    planets, chosen by rule, showed no bias and an rms of 1.3-1.4 sigma. We continued with that
    caveat instead of claiming full agreement, and use 1.4 as a safety factor.
-11. Injection round 1 found 5 wrong periods among accepted objects, all from data artefacts. Added:
+11. Injection round 1: 8 of 158 accepted ephemerides wrong by more than 5 errors, mostly from data
+   artefacts. Added:
    depth clipping, window rejection, leave-one-out signal, depth consistency.
-12. Round 2 left 2 wrong periods; thresholds went from 16 to 25 (chi-square margin) and from
+12. Round 2 left 2 of 162; thresholds went from 16 to 25 (chi-square margin) and from
    1e-4 to 1e-3 (depth probability). Because they were tuned on round 2, round 3 uses other stars.
 13. Results are stored per object and reassessed with the current rules when the catalogue is built.
 14. After the first 100: timing convergence is enough to accept an ephemeris (R-hat of T0 and P
