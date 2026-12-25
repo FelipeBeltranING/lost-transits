@@ -12,7 +12,7 @@ from . import propagate
 R = Path("results")
 STATUS = {
     "recovered": "accepted ephemeris",
-    "ambiguous_period": "transits found, but several periods fit equally well",
+    "ambiguous_period": "consistent signal, but several periods fit equally well",
     "not_recovered": "no signal above the threshold at the catalogue phase and period",
     "not_converged": "chains did not converge; no ephemeris is given",
     "phase_conflict": "a stronger signal exists at another phase",

@@ -102,8 +102,9 @@ shape parameters fall short, the timing is accepted if its own R-hat is below 1.
 **Rejections.** Windows with a poor fit or outlying depth are dropped. An object is not accepted if removing its
 strongest transit leaves a signal-to-noise below 4 or if transit depths disagree (p < 0.001). If
 sectors scatter around a straight line (p < 0.01) the errors are inflated. Accepted solutions are then compared
-with every covered transit, including the dropped ones; absent transits, odd-even depth differences and
-strong timing scatter (p < 0.001) send the object to review.
+with every covered transit, including the dropped ones. These go to review: absent transits, odd and even transits of
+different depth, a dip half an orbit away, strong timing scatter (p < 0.001), a fitted duration more than 2.5 times
+off, a period more than 8 catalogue errors off, or an inverted light curve with a signal almost as strong.
 
 ### 5.1 Validation
 
@@ -146,7 +147,7 @@ mostly caused by instrumental dips; the artefact checks above were added because
 
 {fixed} of the {recovered} recovered objects fall below the loss threshold with the fitted errors and {fixed_safe} with
 errors 1.4 times larger. Most of the others have too short a baseline: the {observe_rec} accepted objects left in the
-"observe" group were seen in {observe_sec} sector(s) in the median. {untested} accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
+"observe" group have a median of {observe_sec} sector of data. {untested} accepted objects have fewer than three usable sectors, so a deviation from a linear ephemeris could not be
 tested (`linearity_p` is empty). The median ratio sigma_T/(duration/2) goes
 from {med_before} to {med_after}. The new periods differ from the catalogue by {zp_med} catalogue sigma in the median and by
 more than 3 sigma in {zp3} of {recovered} cases; for a Gaussian one expects {zp3_exp}. The 68th percentile is
@@ -197,7 +198,7 @@ sectors where the phase is well known, and none shows more than 2.
   Shan et al. (2023) showed that some TOI ephemerides are offset by more than their errors.
 
 - **Losing and finding a planet.** Thygesen et al. (2024) recovered K2-2 b, about 40 sigma away from its discovery ephemeris.
-- **Period aliases after long gaps**, the cause of our largest "observe" group, were studied by Cooke et al. (2020), who
+- **Period aliases after long gaps**, the cause of many of our ambiguous periods, were studied by Cooke et al. (2020), who
   simulated planets with one transit in each of two TESS campaigns.
 - **Uniform reprocessing of TOIs.** Tschudi (2026) searched and vetted 461 M-dwarf TOI hosts with all their data, with stricter
   false-positive tests than ours. Nabbie et al. (2026) catalogued timing variations in 175 multi-TOI systems; planets in such
@@ -214,9 +215,10 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 - Linear ephemerides only. Planets with known or detected transit-timing variations are flagged, not modelled.
 - Catalogue radii and depths are taken as given. Grazing solutions leave the radius ratio poorly
   constrained; use the timing, not the radii, from this catalogue.
-- Fast-rotating active stars (TOI-942, TOI-4399) defeat the simple detrending and end up under review.
-- Recovering a periodic signal does not confirm a planet. The odd-even test catches some eclipsing binaries, not all;
-  centroids and secondary eclipses were not examined.
+- Fast-rotating active stars (TOI-942, TOI-4399) defeat the simple detrending; for these two we rely on published ephemerides,
+  which our refit could not check.
+- Recovering a periodic signal does not confirm a planet. The odd-even and half-orbit tests catch some eclipsing
+  binaries, not all; centroids were not examined.
 - Rejections favour purity. Some rejected objects are probably real, for example TOI-3299.01.
 - The weights and thresholds are choices, stated above and easy to change.
 

@@ -14,10 +14,10 @@ telescope pointed at the predicted time could miss it. Using the NASA Exoplanet 
 | Implausible inputs, counted apart | 35 |
 | **Lost in 2030** | **1,331 of 6,575 (20.2%)** |
 | Ranked and refitted with all TESS sectors | 1,242 |
-| Safe again with our new ephemeris | 847 (684 had no usable published one) |
-| Solved by an ephemeris already published | 54 |
-| Still need new observations | 175 |
-| Need a human look first | 166 |
+| Safe again with our new ephemeris | 827 (655 had no usable published one) |
+| Solved by an ephemeris already published | 49 |
+| Still need new observations | 152 |
+| Need a human look first | 214 |
 
 ![Uncertainty in 2030 against half the duration](figures/threshold.png)
 

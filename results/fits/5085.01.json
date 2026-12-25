@@ -56,5 +56,5 @@
   "sampled": false,
   "converged": false
  },
- "status": "ambiguous_period"
+ "status": "inconsistent_signal"
 }

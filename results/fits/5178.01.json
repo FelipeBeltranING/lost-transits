@@ -85,5 +85,5 @@
   "converged": false,
   "loss_ratio_new": 1.0103262929167882
  },
- "status": "ambiguous_period"
+ "status": "weak_fit"
 }

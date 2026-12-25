@@ -139,11 +139,15 @@
  },
  "status": "recovered",
  "vetting": {
-  "missing_sectors": [],
+  "missing_sectors": [
+   51
+  ],
   "missing_transits": 0,
   "n_windows": 18,
   "even_depth": 0.751243312951598,
   "odd_depth": 1.0842058742834424,
-  "odd_even_z": 1.2855660798068427
+  "odd_even_z": 1.2855660798068427,
+  "half_phase_depth": 0.038440101338440474,
+  "half_phase_z": 0.4485813068543316
  }
 }

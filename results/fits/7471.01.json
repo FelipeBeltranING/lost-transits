@@ -81,6 +81,8 @@
   "n_windows": 2,
   "even_depth": NaN,
   "odd_depth": 0.9942986246488559,
-  "odd_even_z": null
+  "odd_even_z": null,
+  "half_phase_depth": 0.0011887874602803151,
+  "half_phase_z": 0.05042128804779581
  }
 }

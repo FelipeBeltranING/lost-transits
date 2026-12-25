@@ -52,12 +52,12 @@ def timing_converged(res):
 
 def judge(h, res):
     """Status of a fitted signal from its search and fit diagnostics."""
-    if h["delta_chi2_second"] < recover.MIN_DELTA_CHI2:
-        return "ambiguous_period"
     if res["fit_snr"] < recover.MIN_SNR:
         return "weak_fit"
     if res["snr_without_strongest"] < MIN_LOO_SNR or (res["depth_p"] or 0) < MIN_DEPTH_P:
         return "inconsistent_signal"
+    if h["delta_chi2_second"] < recover.MIN_DELTA_CHI2:
+        return "ambiguous_period"
     return "recovered" if res["converged"] or timing_converged(res) else "not_converged"
 
 
@@ -68,8 +68,10 @@ def reassess(o):
     linearity and error inflation are recomputed from the stored diagnostics.
     """
     q = o.get("fit")
-    if not q or "period" not in q:
+    if not q:
         return o
+    if "period" not in q:  # rejected before sampling
+        return {**o, "status": judge(o["search"], q)}
     lin = fit.rephase_chi2(q["sector_oc"])
     new = fit.error_inflation(lin)
     f = new / q["error_inflation"]

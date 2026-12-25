@@ -116,11 +116,6 @@
  },
  "status": "recovered",
  "vetting": {
-  "missing_sectors": [],
-  "missing_transits": 0,
-  "n_windows": 3,
-  "even_depth": NaN,
-  "odd_depth": 0.9817044917662987,
-  "odd_even_z": null
+  "message": "IndexError: index 0 is out of bounds for axis 0 with size 0"
  }
 }

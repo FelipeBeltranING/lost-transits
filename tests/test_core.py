@@ -122,6 +122,10 @@ def test_vetting_flags():
     # significant but tiny depth differences are not binaries
     assert vet.flags(fit_ok, {**good, "odd_even_z": 8.0}) == []
     assert vet.flags({"linearity": {"p": 1e-6}}, good) == ["nonlinear_times"]
+    half = {**good, "half_phase_depth": 1.0, "half_phase_z": 13.0}
+    assert vet.flags(fit_ok, half) == ["signal_at_half_phase"]
+    assert vet.flags(fit_ok, good, {"snr": 9.6}, 8.9) == ["noise_as_strong"]
+    assert vet.flags({**fit_ok, "duration_h": 41.0}, good, duration_h=15.2) == ["duration_mismatch"]
 
 
 def test_published_values_that_disagree_are_flagged(tmp_path):
@@ -143,4 +147,6 @@ def test_published_values_that_disagree_are_flagged(tmp_path):
     assert literature.usable(one).all() and one.lit_reference[0] == "Someone 2024"
     assert run([base, {**base, "pl_tranmid": 2459000.4}]).lit_conflict[0]
     assert run([{**base, "pl_tranmid": 2459001.4}]).lit_conflict[0]  # misses the TOI epoch
+    double = run([{**base, "pl_orbper": 5.0}])  # published at half the TOI period
+    assert double.lit_period_factor[0] == 0.5 and not literature.usable(double).any()
     assert run([{**base, "pl_refname": "ExoFOP"}]).lit_loss_ratio.isna().all()

@@ -116,6 +116,7 @@ def null_test(first, last, workers=8):
 def catalog(out=FITS):
     """Join the ranking with every finished fit. Unprocessed objects keep empty columns."""
     _, ranked = load_tables()
+    hours = dict(zip(ranked.toi, ranked.pl_trandurh, strict=True))
     rows = []
     for f in sorted(Path(out).glob("*.json")):
         o = json.loads(f.read_text())
@@ -143,7 +144,11 @@ def catalog(out=FITS):
         w["shape_converged"] = q.get("converged") if ok else None
         v = o.get("vetting") or {}
         w["odd_even_z"] = v.get("odd_even_z") if ok else None
-        w["flags"] = ";".join(vet.flags(q, v)) if ok and "odd_even_z" in v else ""
+        w["flags"] = ""
+        if ok and "odd_even_z" in v:
+            w["flags"] = ";".join(vet.flags(q, v, h, o.get("snr_inverted"), hours.get(o["toi"])))
+        w["half_phase_depth"] = v.get("half_phase_depth") if ok else None
+        w["half_phase_z"] = v.get("half_phase_z") if ok else None
         w["period_shift_sigma"] = z if ok else None
         w["shift_2030_h"] = None
         if ok:
@@ -158,21 +163,35 @@ def catalog(out=FITS):
     c["status"] = c.status.fillna("not_processed")
     c["flags"] = c["flags"].fillna("")
     accepted = c.status == "recovered"
-    c["loss_ratio_safe"] = SAFETY * c.loss_ratio_new
+    # the same duration as in loss_ratio; the decision uses the shorter of the two durations
+    c["loss_ratio_new"] = c.sigma_t2030 / c.half_duration_days
+    c["loss_ratio_safe"] = SAFETY * c.sigma_t2030 / np.minimum(
+        c.half_duration_days, c.duration_h / 48)
     # a published prediction that misses the transits seen by TESS, in 2030
     d = c.t2030_bjd - c.lit_t2030_bjd
     d = (d - (d / c.pl_orbper).round() * c.pl_orbper).abs()
     err = np.hypot(SAFETY * c.sigma_t2030, c.lit_sigma_t_days)
     wrong = accepted & (c["flags"] == "") & (d > c.half_duration_days) & (d > 3 * err)
     ttv = c.lit_ttv.eq(True)
+    # older papers may contradict the best published value; TESS transits can settle it
+    d = c.new_t0_bjd - c.lit_t0_bjd
+    n = (d / c.lit_period).round()
+    err = np.sqrt(c.lit_t0_err**2 + (n * c.lit_period_err) ** 2 + (SAFETY * c.new_t0_err) ** 2)
+    miss = (d - n * c.lit_period).abs()
+    confirmed = (accepted & (c["flags"] == "") & c.lit_period_factor.eq(1) & ~wrong
+                 & (miss < 3 * err) & (err < c.half_duration_days / 2))
     published = literature.usable(c) & ~wrong
-    clash = wrong | c.lit_conflict.eq(True)
+    published |= confirmed & ~ttv & (c.lit_loss_ratio <= 1)
+    clash = wrong | (c.lit_conflict.eq(True) & ~confirmed)
+    other = c.lit_period_factor.notna() & c.lit_period_factor.ne(1)
+    c["flags"] = c["flags"].where(~other, (c["flags"] + ";published_period_differs").str.strip(";"))
     # beyond the 8 sigma that the search was meant to cover: catalogue error or another signal
     far = accepted & (c.period_shift_sigma.abs() > 8)
     c["flags"] = c["flags"].where(~far, (c["flags"] + ";large_period_shift").str.strip(";"))
     distrust = accepted & (c["flags"] != "")
     for name, m in (("ttv", ttv), ("published_conflict", clash)):
         c["flags"] = c["flags"].where(~m, (c["flags"] + ";" + name).str.strip(";"))
+    published &= ~distrust
     fixed = accepted & ~distrust & ~ttv & (c.loss_ratio_safe <= 1)
     # signal absent, contradictory or not a clean linear ephemeris: a person should look
     # before telescope time is spent

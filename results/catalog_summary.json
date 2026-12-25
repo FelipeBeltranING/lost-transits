@@ -1,27 +1,31 @@
 {
   "processed": 1242,
   "status": {
-    "recovered": 1070,
-    "ambiguous_period": 60,
+    "recovered": 1074,
     "not_recovered": 55,
-    "inconsistent_signal": 26,
+    "inconsistent_signal": 42,
+    "ambiguous_period": 38,
     "phase_conflict": 14,
-    "not_converged": 11,
-    "weak_fit": 6
+    "weak_fit": 12,
+    "not_converged": 7
   },
   "action": {
-    "use_new_ephemeris": 847,
-    "observe": 175,
-    "review_first": 166,
-    "use_published_ephemeris": 54
+    "use_new_ephemeris": 827,
+    "review_first": 214,
+    "observe": 152,
+    "use_published_ephemeris": 49
   },
-  "newly_rescued": 684,
+  "newly_rescued": 655,
   "flags": {
-    "nonlinear_times": 37,
-    "published_conflict": 28,
+    "nonlinear_times": 38,
     "ttv": 16,
-    "missing_transits": 11,
+    "published_conflict": 16,
+    "missing_transits": 15,
+    "signal_at_half_phase": 11,
     "odd_even_depths": 10,
-    "large_period_shift": 3
+    "duration_mismatch": 5,
+    "published_period_differs": 3,
+    "large_period_shift": 3,
+    "noise_as_strong": 1
   }
 }

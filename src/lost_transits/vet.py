@@ -16,11 +16,15 @@ import numpy as np
 from . import fit, lightcurves
 from .process import companions
 
-MIN_MISSING_Z = 5.0  # a sector lacks its transits when the depth is this far below the model
+MIN_MISSING_Z = 3.0  # a sector lacks its transits when the depth is this far below the model
 MIN_MISSING_WINDOW_Z = 7.0  # the same for one single transit
 MAX_ODD_EVEN_Z = 4.0
 MIN_ODD_EVEN_CHANGE = 0.2  # and the depths differ by at least this fraction
 MIN_LINEARITY_P = 1e-3
+MIN_HALF_PHASE_Z = 5.0  # a dip half an orbit away: half the period, or a secondary eclipse
+MIN_HALF_PHASE_DEPTH = 0.2  # relative to the transit; hot planets stay far below this
+MIN_OVER_INVERTED = 25.0  # chi-square margin over the best signal of the inverted light curve
+MAX_DURATION_RATIO = 2.5
 
 
 def signal_checks(data, dur, others, depth, p):
@@ -57,12 +61,40 @@ def signal_checks(data, dur, others, depth, p):
         excess = min(excess, np.sqrt(max(np.sum((amp - within) ** 2 * w)
                                          / max(ok.sum() - 2, 1), 1.0)))
         d["odd_even_z"] = float((a1 - a0) / np.hypot(e0, e1) / excess)
+    d["half_phase_depth"], d["half_phase_z"] = half_phase(data, dur, others, depth, p)
     return d
 
 
-def flags(res, v):
+def half_phase(data, dur, others, depth, p):
+    """Depth (in units of the transit) and significance of a dip half an orbit after transit."""
+    try:
+        f = fit.TransitFit(data, {"t0": p[0] + p[1] / 2, "period": p[1]}, dur, others, depth)
+    except ValueError:  # that phase was never observed
+        return None, None
+    q = np.array(p, float)
+    q[0] = f.tc0
+    v = f.windows(q)
+    ok = np.isfinite(v["err"]) & (v["chi2_red"] < max(3 * np.median(v["chi2_red"]), 2.5))
+    if not ok.any():
+        return None, None
+    w = 1 / v["err"][ok] ** 2
+    a = (v["amp"][ok] * w).sum() / w.sum()
+    excess = np.sqrt(max(np.sum((v["amp"][ok] - a) ** 2 * w) / max(ok.sum() - 1, 1), 1.0))
+    return float(a), float(a * np.sqrt(w.sum()) / excess)
+
+
+def flags(res, v, search=None, inverted=None, duration_h=None):
     """Reasons to distrust an accepted linear ephemeris."""
     out = []
+    if v.get("half_phase_z") is not None and v["half_phase_z"] > MIN_HALF_PHASE_Z:
+        if v["half_phase_depth"] > MIN_HALF_PHASE_DEPTH:
+            out.append("signal_at_half_phase")
+    if search and inverted and search["snr"] ** 2 - max(inverted, 0) ** 2 < MIN_OVER_INVERTED:
+        out.append("noise_as_strong")
+    if duration_h:
+        ratio = res["duration_h"] / duration_h
+        if max(ratio, 1 / ratio) > MAX_DURATION_RATIO:
+            out.append("duration_mismatch")
     # one absent transit in a hundred is a data artefact, one in ten is not
     if v["missing_sectors"] or v["missing_transits"] > 0.02 * v["n_windows"]:
         out.append("missing_transits")

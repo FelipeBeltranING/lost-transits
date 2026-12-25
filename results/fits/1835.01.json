@@ -85,5 +85,5 @@
   "converged": false,
   "loss_ratio_new": 0.7000984747232398
  },
- "status": "ambiguous_period"
+ "status": "inconsistent_signal"
 }

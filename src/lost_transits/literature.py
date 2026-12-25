@@ -27,6 +27,23 @@ def _offset(a, b, period):
     return abs(d - np.round(d / period) * period)
 
 
+def _multiple(g, r, own_periods):
+    """Published rows at 1/3, 1/2, 2 or 3 times the TOI period whose transits fall on its epoch."""
+    for k in (0.5, 2.0, 1 / 3, 3.0):
+        m = g[(g.pl_orbper / r.pl_orbper / k - 1).abs() < 0.002]
+        # not when that period belongs to another planet of the star
+        m = m[[not (abs(p / own_periods - 1) < 0.01).any() for p in m.pl_orbper]]
+        if len(m):
+            p = np.minimum(m.pl_orbper, r.pl_orbper)
+            n = (r.pl_tranmid - m.pl_tranmid) / m.pl_orbper
+            err = np.sqrt(m.sig_t0**2 + (n * m.sig_p) ** 2 + r.sig_t0**2)
+            d = r.pl_tranmid - m.pl_tranmid
+            on = (d - np.round(d / p) * p).abs() < 3 * err + r.half_duration_days
+            if on.any():
+                return m[on], round(k, 3)
+    return g.iloc[:0], 1.0
+
+
 def crossmatch(t, ps_path):
     """Attach the published ephemeris with the smallest sigma_T in 2030 (same TIC, P within 1%).
 
@@ -45,7 +62,11 @@ def crossmatch(t, ps_path):
         g = groups.get(r.tid)
         if g is None:
             continue
+        whole = g
         g = g[(g.pl_orbper / r.pl_orbper - 1).abs() < 0.01]
+        factor = 1.0
+        if g.empty:  # the same transits published with another period
+            g, factor = _multiple(whole, r, t[t.tid == r.tid].pl_orbper)
         if g.empty:
             continue
         b, half = g.loc[g.sig2030.idxmin()], r.half_duration_days
@@ -54,12 +75,14 @@ def crossmatch(t, ps_path):
         k = np.round((r.pl_tranmid - b.pl_tranmid) / b.pl_orbper)
         err = np.sqrt(b.sig_t0**2 + (k * b.sig_p) ** 2 + r.sig_t0**2)
         clash |= _offset(r.pl_tranmid, b.pl_tranmid, b.pl_orbper) > 3 * err + half
+        clash |= factor != 1
         rows.append((i, b.pl_name, re.sub("<[^>]+>", "", str(b.pl_refname)).strip(),
                      b.pl_orbper, b.pl_tranmid, b.t2030, b.sig2030, b.sig2030 / half,
-                     bool(clash), bool((g.ttv_flag == 1).any())))
+                     bool(clash), bool((g.ttv_flag == 1).any()), factor, b.sig_p, b.sig_t0))
     m = pd.DataFrame(rows, columns=["i", "lit_name", "lit_reference", "lit_period", "lit_t0_bjd",
                                     "lit_t2030_bjd", "lit_sigma_t_days", "lit_loss_ratio",
-                                    "lit_conflict", "lit_ttv"])
+                                    "lit_conflict", "lit_ttv", "lit_period_factor",
+                                    "lit_period_err", "lit_t0_err"])
     return t.join(m.set_index("i"))
 
 

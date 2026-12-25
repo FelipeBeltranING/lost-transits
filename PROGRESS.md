@@ -9,7 +9,7 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 - [x] Phase 4: validation on 10 precise planets, and on 14 further Kepler planets
 - [x] Phase 5: refit of ranks 1-100, split among four agents
 - [x] Phase 6: independent refutation of ranks 1-100 (docs/refutation.md) and corrections
-- [ ] Phase 7: ranks 101-1242
+- [x] Phase 7: ranks 101-1242; second refutation and corrections
 - [ ] Phase 8: longer chains for unconverged fits; third injection round; null test
 - [ ] Phase 9: final catalogue, figures, README, report
 
@@ -43,6 +43,9 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 15. The referee proved errors in TOI-6685.01 and TOI-498.01. Vetting added for all objects:
    absent transits, odd-even depths, non-linear sector times. Published values must agree with
    each other. ExoFOP rows no longer count as literature.
+16. The second referee proved two periods twice too long. Added: depth at half phase, published
+   multiples of the period, stricter absent-sector test, and the other fixes in docs/refutation.md.
+17. Round 3 of the injections runs with the rules frozen after both reviews.
 
 ## Incidents
 - The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.
