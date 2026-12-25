@@ -61,7 +61,7 @@ would be lost): {suspect_reasons}. One object may have several reasons. They are
 ## 3. Is it lost, or only out of date in one table?
 
 {lit_has} of the {ranked} ranked objects have a published ephemeris with errors in the `ps` table (same star, period
-within 1%; rows credited to ExoFOP repeat the TOI list and are left out). With the smallest published error, {lit_ok}
+within 1%, or a simple multiple of it with matching epochs; rows credited to ExoFOP repeat the TOI list and are left out). With the smallest published error, {lit_ok}
 are not lost. A small error is not proof of a good ephemeris: in {lit_conflict} of these the published values disagree
 with each other in 2030, or with the TOI epoch, by more than half a transit, and some planets have known timing variations. **{lit_use}
 objects are uncontested.**

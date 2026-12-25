@@ -13,6 +13,7 @@ telescope pointed at the predicted time could miss it. Using the NASA Exoplanet 
 | Not evaluable (missing or zero inputs), counted apart | 111 |
 | Implausible inputs, counted apart | 35 |
 | **Lost in 2030** | **1,331 of 6,575 (20.2%)** |
+| Lost, but without a usable radius: listed in `results/unranked.csv` | 89 |
 | Ranked and refitted with all TESS sectors | 1,242 |
 | Safe again with our new ephemeris | 827 (655 had no usable published one) |
 | Solved by an ephemeris already published | 49 |

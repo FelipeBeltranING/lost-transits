@@ -64,7 +64,7 @@ would be lost): duration err exceeds value 20, duration err missing 14, t0 err e
 ## 3. Is it lost, or only out of date in one table?
 
 285 of the 1,242 ranked objects have a published ephemeris with errors in the `ps` table (same star, period
-within 1%; rows credited to ExoFOP repeat the TOI list and are left out). With the smallest published error, 257
+within 1%, or a simple multiple of it with matching epochs; rows credited to ExoFOP repeat the TOI list and are left out). With the smallest published error, 257
 are not lost. A small error is not proof of a good ephemeris: in 29 of these the published values disagree
 with each other in 2030, or with the TOI epoch, by more than half a transit, and some planets have known timing variations. **218
 objects are uncontested.**
