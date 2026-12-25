@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 import numpy as np
 import pandas as pd
 
@@ -105,6 +106,9 @@ def before_after(c):
     ax.set(xscale="log", yscale="log", xlabel="σ$_T$ / (duration/2) in 2030, TOI table",
            ylabel="Same ratio after refitting all sectors",
            title=f"{len(r)} recovered ephemerides")
+    ticks = [t for t in (1, 2, 5, 10, 20, 50, 100) if r.loss_ratio.min() < t < r.loss_ratio.max()]
+    ax.set_xticks(ticks, [str(t) for t in ticks])
+    ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
     save(fig, "before_after")
 
 

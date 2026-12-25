@@ -4,6 +4,7 @@ import json
 import os
 import zlib
 from concurrent.futures import ProcessPoolExecutor, as_completed
+from concurrent.futures.process import BrokenProcessPool
 from pathlib import Path
 
 import numpy as np
@@ -32,7 +33,21 @@ def job_rows(table, toi):
     return r, table[table.tid == r.tid]
 
 
-def fit_ranks(first, last, workers=8, redo=False, out=FITS):
+def fit_ranks(first, last, workers=8, redo=False, out=FITS, restarts=5):
+    """Fit every object in a range of ranks. Objects that already have a result are skipped.
+
+    When the system kills a worker (typically for lack of memory) the whole pool is lost: what
+    is left is started again with fewer workers.
+    """
+    for k in range(restarts + 1):
+        try:
+            return _fit_ranks(first, last, max(workers - 2 * k, 2), redo and k == 0, out)
+        except BrokenProcessPool:
+            print(f"a worker was killed; restart {k + 1}", flush=True)
+    raise RuntimeError(f"worker pool lost {restarts + 1} times")
+
+
+def _fit_ranks(first, last, workers, redo, out):
     table, ranked = load_tables()
     todo = ranked[ranked["rank"].between(first, last)]
     done = Path(out)

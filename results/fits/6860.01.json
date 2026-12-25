@@ -1,0 +1,44 @@
+{
+ "toi": "6860.01",
+ "tid": 36646052,
+ "seed": {
+  "t0": 3232.5786660001613,
+  "period": 0.6183488,
+  "sig_t0": 0.002303,
+  "sig_p": 0.000105
+ },
+ "sectors": {
+  "70": [
+   "QLP",
+   200
+  ]
+ },
+ "failed_sectors": {},
+ "search": {
+  "period": 0.618192671467826,
+  "t0": 3232.5725754319697,
+  "snr": 8.733980832950571,
+  "snr_any_phase": 8.733980832950571,
+  "snr_second_period": 5.667040065351511,
+  "delta_chi2_second": 44.167078088048704,
+  "at_grid_edge": false,
+  "n_periods": 23,
+  "period_half_range": 0.00084,
+  "second_period": 0.6192075069269574
+ },
+ "snr_inverted": 0.842222350632296,
+ "fit": {
+  "fit_snr": 6.914130995847078,
+  "n_transits": 35,
+  "n_sectors": 1,
+  "n_windows": 35,
+  "n_windows_rejected": 4,
+  "snr_without_strongest": 6.518718070489586,
+  "depth_chi2": 21.709765104404706,
+  "depth_dof": 34,
+  "depth_p": 0.9492243683225887,
+  "sampled": false,
+  "converged": false
+ },
+ "status": "weak_fit"
+}
