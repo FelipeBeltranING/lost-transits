@@ -27,5 +27,11 @@
     "published_period_differs": 3,
     "large_period_shift": 3,
     "noise_as_strong": 1
+  },
+  "exofop_caution": {
+    "possible_binary": 40,
+    "period_unsure": 26,
+    "false_positive": 2,
+    "possible_ttv": 1
   }
 }

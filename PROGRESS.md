@@ -56,6 +56,9 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
    are binned light curves computed from the same detrended flux as the fits, committed in
    viewer/data so that the page needs neither a server nor the raw data.
 
+20. The comments of the TESS team on ExoFOP were added on 2026-12-26 (UTC), after the actions were decided.
+   They are shown as a caution and change no action, so the published counts stay the same.
+
 ## Incidents
 - The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.
 - Two worker pools died: one through a time limit of ours, one probably for lack of memory. The

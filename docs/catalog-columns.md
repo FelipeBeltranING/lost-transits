@@ -22,6 +22,8 @@ Corrected ephemerides are given only when `status` is `recovered`.
 | `shift_2030_h` | Refitted minus catalogue prediction in 2030, hours |
 | `period_shift_sigma` | (New minus catalogue period) / catalogue error |
 | `lit_*` | Published ephemeris with the smallest 2030 error: planet, reference, period, epoch, 2030 prediction, error, ratio, conflict and TTV marks. `lit_period_factor` is not 1 when it is a multiple of the TOI period |
+| `exofop_comment` | Public comment of the TESS team in ExoFOP's TOI table, copied as it is |
+| `exofop_caution` | What that comment puts in doubt: `possible_binary` (EB, BEB, SB1, SB2), `false_positive`, `possible_ttv`, `period_unsure`. It does not change `action` |
 | `search_snr`, `delta_chi2_second_period` | Box search: signal-to-noise and margin over the next separate period |
 | `n_sectors_available`, `last_sector`, `n_sectors_failed` | Data used; failed sectors had no usable cadences |
 | `rp_rs`, `duration_h`, `fit_snr`, `n_transits` | Fit results. The radius ratio is unreliable for grazing solutions |

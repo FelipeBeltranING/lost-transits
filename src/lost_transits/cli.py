@@ -17,6 +17,7 @@ def cmd_fetch(a):
     for name in fetch.QUERIES:
         print(name, json.dumps(fetch.fetch(name)))
     print("exoclock", json.dumps(fetch.fetch_exoclock()))
+    print("exofop", json.dumps(fetch.fetch_exofop()))
 
 
 def cmd_rank(a):

@@ -97,7 +97,8 @@ print(f"{time:.4f} +/- {error * 1440:.1f} min")
 | Ten confirmed planets | 9 recovered, 1 flagged as ambiguous. Three of the 9 differ from their reference by about 2.5 sigma or more |
 | Independent review | Two rounds by separate AI agents with their own code; [their findings](report/report.md#9-independent-review) were corrected |
 
-- A recovered signal is not a confirmed planet.
+- A recovered signal is not a confirmed planet. In 67 objects, 31 of them with a new ephemeris, the TESS team's own comment
+  on ExoFOP mentions a possible binary star, irregular transits or a doubtful period. See `exofop_caution` and `exofop_comment`.
 - The ephemerides are linear. Planets with timing variations are flagged, not modelled.
 - The loss criterion and the idea of ranking stale TESS ephemerides are not new: see Zellem et al. (2020) and the
   [related work](report/report.md#7-related-work-and-what-is-not-new).

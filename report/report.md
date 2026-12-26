@@ -217,6 +217,19 @@ published values include some of the same TESS data.
 | `large_period_shift` | 3 |
 | `noise_as_strong` | 1 |
 
+**Comments of the TESS team.** `exofop_comment` copies the public comment of each object in ExoFOP's TOI table, downloaded on
+2026-12-26. In 67 objects the comment puts the planet or its times in doubt, 31 of them among those with a new
+ephemeris, and `exofop_caution` says how. The cautions were found by searching for fixed expressions and then read one by one. We
+added them after the actions were decided and they change none: a corrected time is valid for an eclipsing binary too. Read them before
+asking for telescope time. TOI-2601.01, the example at the top of the README, is one of them (possible binary).
+
+| Caution | Objects | With a new ephemeris |
+|---|---|---|
+| `possible_binary` | 40 | 21 |
+| `false_positive` | 2 | 0 |
+| `possible_ttv` | 1 | 1 |
+| `period_unsure` | 26 | 9 |
+
 ![Before and after](../figures/before_after.png)
 
 ## 6. What to observe first
@@ -302,7 +315,7 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 - Fast-rotating active stars (TOI-942, TOI-4399) defeat the simple detrending; for these two we rely on published ephemerides,
   which our refit could not check.
 - Recovering a periodic signal does not confirm a planet. The odd-even and half-orbit tests catch some eclipsing
-  binaries, not all; centroids were not examined.
+  binaries, not all; centroids were not examined. The comments of the TESS team on ExoFOP (Section 5) name some that ours missed.
 - Rejections favour purity. Some rejected objects are probably real, for example TOI-3299.01.
 - The weights and thresholds are choices, stated above and easy to change.
 

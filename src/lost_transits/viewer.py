@@ -25,7 +25,8 @@ COLUMNS = {  # catalogue column -> (short key, decimals)
     "flags": ("flags", None), "pl_rade": ("radius", 2), "st_tmag": ("tmag", 2),
     "pl_trandurh": ("dur", 3), "pl_trandep": ("depth", 0), "loss_ratio": ("ratio", 2),
     "pl_orbper": ("p", 7), "sig_p": ("ep", 8), "pl_tranmid": ("t0", 6), "sig_t0": ("et0", 6),
-    "n_sectors_available": ("sectors", 0), "n_transits": ("transits", 0)}
+    "n_sectors_available": ("sectors", 0), "n_transits": ("transits", 0),
+    "exofop_comment": ("note", None), "exofop_caution": ("caution", None)}
 FIT = ("new_period", "new_period_err", "new_t0_bjd", "new_t0_err", "cov_t0_period")
 LIT = ("lit_period", "lit_period_err", "lit_t0_bjd", "lit_t0_err")
 

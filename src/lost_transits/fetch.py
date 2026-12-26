@@ -10,6 +10,7 @@ import requests
 
 TAP = "https://exoplanetarchive.ipac.caltech.edu/TAP/sync"
 EXOCLOCK = "https://www.exoclock.space/database/planets_json"
+EXOFOP = "https://exofop.ipac.caltech.edu/tess/download_toi.php?sort=toi&output=csv"
 QUERIES = {
     "toi": "select * from toi",
     "ps": (
@@ -25,7 +26,7 @@ def sha256(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def record(name, path, query, manifest, when=None):
+def record(name, path, query, manifest, when=None, url=TAP):
     """Add one entry (UTC date, query, hash, size) to the JSON manifest."""
     manifest = Path(manifest)
     data = json.loads(manifest.read_text()) if manifest.exists() else {}
@@ -33,7 +34,7 @@ def record(name, path, query, manifest, when=None):
     with path.open(encoding="utf-8") as fh:
         rows = sum(1 for _ in fh) - 1
     data[name] = {
-        "url": TAP, "query": query, "bytes": path.stat().st_size, "rows": rows,
+        "url": url, "query": query, "bytes": path.stat().st_size, "rows": rows,
         "downloaded_utc": when or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "sha256": sha256(path),
     }
@@ -63,6 +64,17 @@ def snapshot(raw_dir="data/raw", snap_dir="data/snapshot", manifest="data/manife
         if sha256(path) != want[path.stem]["sha256"]:
             raise RuntimeError(f"{path} does not match the manifest")
         print(path, "ok")
+
+
+def fetch_exofop(raw_dir="data/raw", manifest="data/manifest.json"):
+    """ExoFOP's TOI table, used only for the comments of the TESS team."""
+    resp = requests.get(EXOFOP, timeout=600)
+    resp.raise_for_status()
+    if not resp.text.lstrip('"').startswith("TIC ID"):
+        raise RuntimeError(f"unexpected reply from ExoFOP: {resp.text[:200]!r}")
+    path = Path(raw_dir) / "exofop.csv"
+    path.write_bytes(resp.content)
+    return record("exofop", path, None, manifest, url=EXOFOP)
 
 
 def fetch_exoclock(raw_dir="data/raw", manifest="data/manifest.json"):

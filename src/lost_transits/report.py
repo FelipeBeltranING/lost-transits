@@ -7,7 +7,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import norm
 
-from . import propagate
+from . import notes, propagate
 
 R = Path("results")
 STATUS = {
@@ -170,6 +170,12 @@ def values():
         "krms_h": f"{k['holczer']['rms_z']:.2f}", "krms_d": f"{k['dr25']['rms_z']:.2f}",
         "r1_wrong": int(wrong(r1).sum()), "r1_rec": len(r1),
     }
+    warn = c[c.exofop_caution.notna()]
+    v |= {"exo_date": man["exofop"]["downloaded_utc"][:10], "warn": len(warn),
+          "warn_new": int((warn.action == "use_new_ephemeris").sum()),
+          "caution_table": table((f"`{k}`", int(warn.exofop_caution.str.contains(k).sum()), int(
+              (warn.exofop_caution.str.contains(k) & warn.action.eq("use_new_ephemeris")).sum()))
+              for k in notes.CAUTIONS)}
     v["calib_text"] = calibration_text(pd.read_csv(R / "calibration/round2.csv"), "Second round")
     f = R / "injections.csv"
     if f.exists():
