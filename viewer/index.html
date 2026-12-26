@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>lost-transits viewer</title>
+<meta name="description" content="Light curves of 1,242 TESS planet candidates whose transit time will be lost by 2030, before and after correcting it.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M1 5h4l2 7h2l2-7h4' fill='none' stroke='%23257de0' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500..700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#">lost-transits</a>
+  <p class="finding" id="finding"></p>
+  <button class="quiet" id="lang" type="button"></button>
+  <a class="quiet" href="https://github.com/FelipeBeltranING/lost-transits">GitHub</a>
+</header>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="tools">
+      <input id="q" type="search" autocomplete="off" spellcheck="false">
+      <div class="share" id="share" role="group"></div>
+      <div class="sortrow"><span id="count" role="status"></span>
+        <label><span id="sortlabel"></span> <select id="sort"></select></label></div>
+    </div>
+    <div class="cols" id="cols" aria-hidden="true"><span id="colname"></span><span id="colerr"></span></div>
+    <ul class="list" id="list"></ul>
+    <p class="none" id="none" hidden></p>
+  </aside>
+  <main class="detail" id="detail" tabindex="-1"></main>
+</div>
+<noscript><p class="none">This page needs JavaScript. The same data are in catalog.csv.</p></noscript>
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

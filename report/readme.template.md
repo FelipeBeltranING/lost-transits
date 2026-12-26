@@ -15,6 +15,9 @@ Every planet candidate has a predicted time for its next transit. The error of t
 orbit, until a telescope pointed at the right star looks at the wrong hour. We call a transit **lost** when the
 1-sigma error of its time is larger than half its duration.
 
+**[Open the viewer](https://felipebeltraning.github.io/lost-transits/)**: search any of the {processed} objects and see its
+transit move from the time in the table to the corrected one. In English and Spanish.
+
 ## Answer
 
 **{lost_clean} of {clean} objects ({lost_pct}%) will be lost on 1 January 2030**, according to the NASA Exoplanet Archive
@@ -119,11 +122,14 @@ lost-transits null-test 1 300
 lost-transits catalog
 lost-transits figures
 lost-transits report
+lost-transits viewer-data             # light curves of the web viewer; needs the downloaded data
 ```
 
+`lost-transits view` opens the viewer from your copy, without uploading anything.
+
 `rank` takes seconds. The full refit needs about 1 GB of light curves and several hours on a laptop; use
-`--workers` to match your cores. Per-object results, with every diagnostic, are in `results/fits/`, so the last
-three commands work without refitting. MCMC chains are not stored in git.
+`--workers` to match your cores. Per-object results, with every diagnostic, are in `results/fits/`, so `catalog`,
+`figures` and `report` work without refitting. MCMC chains are not stored in git.
 
 ## Layout
 
@@ -133,6 +139,7 @@ tests/               unit tests and end-to-end fits on synthetic light curves
 data/                dated input tables and their hashes
 results/             ranking, fits, validation, injections
 report/  figures/    the article and its plots
+viewer/              the web page and its data (plain HTML and JavaScript, no build step)
 docs/                literature notes, column guide, instructions given to the reviewers
 PROGRESS.md          log of decisions
 ```

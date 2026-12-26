@@ -13,6 +13,7 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 - [x] Phase 8: longer chains for unconverged fits; third injection round; null test
 - [x] Phase 9: final catalogue, figures, README, report
 - [x] Phase 10: presentation (README, light and dark figures, citation file), release v1.0.0
+- [x] Phase 11: web viewer, published with GitHub Pages
 
 ## Decisions
 1. Validation runs before the top 100, so a faulty fit is fixed first.
@@ -50,6 +51,10 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
    ephemerides wrong by more than 5 errors (5.2).
 18. The first null test left the real transits in the data and gave 6% false alarms. With them
    removed: 0.7% above the threshold and 1 of 1145 after the checks.
+
+19. The web viewer draws at most 8 sectors per object, always with the first and the last. Its data
+   are binned light curves computed from the same detrended flux as the fits, committed in
+   viewer/data so that the page needs neither a server nor the raw data.
 
 ## Incidents
 - The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.

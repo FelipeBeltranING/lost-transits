@@ -91,6 +91,16 @@ def cmd_report(a):
     build()
 
 
+def cmd_viewer_data(a):
+    from .viewer import build
+    print(build(a.workers), "objects written to viewer/data")
+
+
+def cmd_view(a):
+    from .viewer import serve
+    serve(a.port, not a.no_browser)
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="lost-transits", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -128,7 +138,14 @@ def build_parser():
     v = sub.add_parser("validate", help="refit ten planets with precise reference ephemerides")
     v.add_argument("--extended", action="store_true", help="further Kepler planets instead")
     v.set_defaults(func=cmd_validate)
-    for q in (d, f, n, c, v, w):
+    x = sub.add_parser("viewer-data", help="write the curves of the web viewer (needs the light "
+                       "curves)")
+    x.set_defaults(func=cmd_viewer_data)
+    y = sub.add_parser("view", help="open the web viewer on this computer")
+    y.add_argument("--port", type=int, default=8000)
+    y.add_argument("--no-browser", action="store_true")
+    y.set_defaults(func=cmd_view)
+    for q in (d, f, n, c, v, w, x):
         q.add_argument("--workers", type=int, default=8)
     return p
 
