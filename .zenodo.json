@@ -1,0 +1,12 @@
+{
+  "title": "lost-transits: TESS candidates whose ephemerides will not survive to 2030",
+  "description": "<p>Which TESS planet candidates will have lost their transit by 1 January 2030, and which should be observed first. The repository holds a catalogue of 1,242 objects whose mid-transit error will exceed half the transit duration, refitted with every TESS sector available, together with the code, the report and a web viewer.</p><p>A recovered signal is not a confirmed planet. Read the columns <code>flags</code> and <code>exofop_caution</code> and the limitations in the report before use.</p>",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "creators": [{"name": "FelipeBeltranING"}],
+  "keywords": ["exoplanets", "TESS", "transits", "ephemerides", "astronomy"],
+  "related_identifiers": [
+    {"identifier": "https://felipebeltraning.github.io/lost-transits/", "relation": "isSupplementedBy", "scheme": "url"}
+  ]
+}
