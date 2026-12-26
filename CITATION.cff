@@ -8,5 +8,6 @@ authors:
 version: 1.1.1
 date-released: 2026-12-25
 license: MIT
+doi: 10.5281/zenodo.25645509
 repository-code: "https://github.com/FelipeBeltranING/lost-transits"
 keywords: [exoplanets, TESS, transits, ephemerides, astronomy]

@@ -3,6 +3,7 @@
 [![tests](https://github.com/FelipeBeltranING/lost-transits/actions/workflows/tests.yml/badge.svg)](https://github.com/FelipeBeltranING/lost-transits/actions/workflows/tests.yml)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue)](LICENSE)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25645509-blue)](https://doi.org/10.5281/zenodo.25645509)
 
 **Which TESS planet candidates will have lost their transit by 1 January 2030, and which should be observed first?**
 
@@ -153,6 +154,7 @@ PROGRESS.md          log of decisions
 
 ## Cite and licence
 
-To cite this work, use the "Cite this repository" button on GitHub ([CITATION.cff](CITATION.cff)). The code is under the
+To cite this work, use the "Cite this repository" button on GitHub ([CITATION.cff](CITATION.cff)) or the DOI
+[10.5281/zenodo.25645509](https://doi.org/10.5281/zenodo.25645509), which always leads to the latest version on Zenodo. The code is under the
 [MIT licence](LICENSE). The data come from the NASA Exoplanet Archive, MAST (TESS) and ExoClock: cite them too if you use
 the catalogue.
