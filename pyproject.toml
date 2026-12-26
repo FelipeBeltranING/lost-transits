@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lost-transits"
-version = "1.1.0"
+version = "1.1.1"
 description = "Which TESS planet candidates will have lost their transit ephemeris by 2030, and which should be re-observed first?"
 readme = "README.md"
 requires-python = ">=3.11"

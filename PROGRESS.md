@@ -15,6 +15,7 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 - [x] Phase 10: presentation (README, light and dark figures, citation file), release v1.0.0
 - [x] Phase 11: web viewer, published with GitHub Pages
 - [x] Phase 12: ExoFOP comments and cautions, release v1.1.0
+- [x] Phase 13: archive on Zenodo with a DOI, release v1.1.1
 
 ## Decisions
 1. Validation runs before the top 100, so a faulty fit is fixed first.

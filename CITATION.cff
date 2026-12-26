@@ -5,7 +5,7 @@ type: software
 authors:
   - alias: FelipeBeltranING
     name: FelipeBeltranING
-version: 1.1.0
+version: 1.1.1
 date-released: 2026-12-25
 license: MIT
 repository-code: "https://github.com/FelipeBeltranING/lost-transits"
