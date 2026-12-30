@@ -107,6 +107,12 @@ def cmd_schedule(a):
     print(len(build()), "stars in future TESS sectors")
 
 
+def cmd_update(a):
+    from .update import run
+    d = run(a.workers, a.max_stars, a.check)
+    print("nothing to update" if d is None else f"{len(d)} objects updated; see updates/latest.md")
+
+
 def cmd_blind_test(a):
     from . import blindtest
     if a.freeze:
@@ -161,11 +167,15 @@ def build_parser():
     y.add_argument("--port", type=int, default=8000)
     y.add_argument("--no-browser", action="store_true")
     y.set_defaults(func=cmd_view)
+    u = sub.add_parser("update", help="refit the objects with new TESS sectors and rebuild")
+    u.add_argument("--check", action="store_true", help="only say how many stars have new sectors")
+    u.add_argument("--max-stars", type=int, help="leave the rest for the next run")
+    u.set_defaults(func=cmd_update)
     b = sub.add_parser("blind-test", help="compare the published ephemerides with new sectors")
     b.add_argument("--freeze", action="store_true", help="write the table of predictions")
     b.add_argument("--rehearse", action="store_true", help="run the test on held-out old sectors")
     b.set_defaults(func=cmd_blind_test)
-    for q in (d, f, n, c, v, w, x, b):
+    for q in (d, f, n, c, v, w, x, b, u):
         q.add_argument("--workers", type=int, default=8)
     return p
 

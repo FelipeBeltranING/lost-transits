@@ -19,7 +19,8 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 - [x] Phase 14: rules and predictions of the blind test published before the data, release v1.2.0
 - [x] Phase 15: when TESS returns to each object, in catalogue, report and viewer, release v1.3.0
 - [x] Phase 16: observation planner in the viewer, checked against astropy, release v1.4.0
-- [ ] Phase 17: run the blind test (`blindtest/PROTOCOL.md`); verdict when sector 121 is public or on 2028-03-01
+- [x] Phase 17: weekly update of the catalogue with new sectors, proposed for review, release v1.5.0
+- [ ] Phase 18: run the blind test (`blindtest/PROTOCOL.md`); verdict when sector 121 is public or on 2028-03-01
 
 ## Decisions
 1. Validation runs before the top 100, so a faulty fit is fixed first.
@@ -78,6 +79,10 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 
 25. The planner gives the chance of a whole transit in the observable hours, not a list of predicted times: for the 88 objects without a planned
    TESS sector the median error is about 5 hours. Its noise model rests on assumptions, stated in docs/planner.md.
+
+26. Updates are proposed in a branch with an issue, never published alone: a changed ephemeris deserves a look. Rehearsed on 12 stars (14
+   objects) with sectors 97 to 109 hidden: all 14 ended with the published status and action; eleven with identical numbers, two within
+   0.1 of their error, and one rejected in both.
 
 ## Incidents
 - The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.

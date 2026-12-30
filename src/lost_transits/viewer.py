@@ -112,18 +112,28 @@ def _job(a):
     Path(out).write_text(json.dumps(d, separators=(",", ":")), encoding="utf-8", newline="\n")
 
 
-def entry(r):
+def blind():
+    """First sector and month of the blind test for each object that takes part in it."""
+    s = pd.read_csv("blindtest/schedule.csv", dtype={"toi": str}).sort_values("sector")
+    month = pd.read_csv("data/tess_sectors.csv").set_index("sector").month
+    return {t: [int(n), month[n]] for t, n in s.drop_duplicates("toi")[["toi", "sector"]].values}
+
+
+def entry(r, tested=None):
     e = {}
     for col, (key, digits) in COLUMNS.items():
         v = getattr(r, col)
         if not pd.isna(v):
             e[key] = v if digits is None else int(v) if digits == 0 else round(float(v), digits)
+    if tested and r.toi in tested:
+        e["blind"] = tested[r.toi]
     new = second_ephemeris(r)
     return {**e, "new": new} if new else e
 
 
 def write_index(c):
-    index = [entry(r) for r in c.itertuples()]
+    tested = blind()
+    index = [entry(r, tested) for r in c.itertuples()]
     date = json.loads(Path("data/manifest.json").read_text())["toi"]["downloaded_utc"][:10]
     (OUT / "data/index.json").write_text(
         json.dumps({"date": date, "objects": index}, separators=(",", ":"), ensure_ascii=False),
@@ -131,7 +141,8 @@ def write_index(c):
     return index
 
 
-def build(workers=8):
+def build(workers=8, only=None):
+    """only: rewrite the curves of these TOIs; the index is always written whole."""
     from .batch import load_tables
     table, _ = load_tables()
     c = pd.read_csv("catalog.csv", dtype={"toi": str})
@@ -141,7 +152,8 @@ def build(workers=8):
     jobs = [(table[table.toi == r.toi].iloc[0][["toi", "tid", "pl_orbper", "pl_tranmid",
                                                "pl_trandurh", "pl_trandep"]],
              companions(r, table[table.tid == r.tid]), e.get("new"),
-             str(OUT / "data" / f"{r.toi}.json")) for r, e in zip(rows, index, strict=True)]
+             str(OUT / "data" / f"{r.toi}.json")) for r, e in zip(rows, index, strict=True)
+            if only is None or r.toi in only]
     with ProcessPoolExecutor(workers) as ex:
         list(ex.map(_job, jobs, chunksize=8))
     return len(index)

@@ -14,3 +14,4 @@ results/chains/
 *.log
 results/**/chains/
 results/rehearsal/
+results/update/

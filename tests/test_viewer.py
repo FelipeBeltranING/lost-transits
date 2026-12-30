@@ -50,9 +50,11 @@ def test_long_series_keep_the_first_and_last_sector():
     assert len(names) == viewer.MAX_ROWS and names[0] == 0 and names[-1] == 19
 
 
-def test_committed_index_agrees_with_the_catalogue():
+def test_committed_index_agrees_with_the_catalogue(monkeypatch):
+    monkeypatch.chdir(ROOT)
+    tested = viewer.blind()
     c = pd.read_csv(ROOT / "catalog.csv", dtype={"toi": str})
     objects = json.loads((ROOT / "viewer/data/index.json").read_text("utf-8"))["objects"]
-    assert objects == [json.loads(json.dumps(viewer.entry(r))) for r in c.itertuples()]
+    assert objects == [json.loads(json.dumps(viewer.entry(r, tested))) for r in c.itertuples()]
     files = {p.stem for p in (ROOT / "viewer/data").glob("*.json")} - {"index"}
     assert files == set(c.toi)

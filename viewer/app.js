@@ -122,7 +122,7 @@ function reasons(o) {
   if (T.status[o.status] && o.action !== "use_published_ephemeris") out.push(T.status[o.status]);
   for (const f of (o.flags || "").split(";")) if (T.flags[f]) out.push(T.flags[f]);
   if (o.action === "observe") out.push(o.next ? T.tessBack(month(o.nextm), o.next) : T.tessNever);
-  if (o.action === "use_new_ephemeris" && o.next <= 121) out.push(`${T.blind(month(o.nextm), o.next)} <a href="${RULES}">${T.rules}</a>.`);
+  if (o.blind) out.push(`${T.blind(month(o.blind[1]), o.blind[0])} <a href="${RULES}">${T.rules}</a>.`);
   return out.join(" ");
 }
 function exofop(o) {                     // what the TESS team wrote, always in its own words

@@ -100,7 +100,10 @@ print(f"{time:.4f} +/- {error * 1440:.1f} min")
 | Refitted without the data after September 2025, then checked against them | {reh_new} of {reh_n} transits where our method put them; the TOI table got {reh_toi} |
 | Independent review | Two rounds by separate AI agents with their own code; [their findings](report/report.md#9-independent-review) were corrected |
 
-**A blind test is under way.** TESS should observe 267 of the {use_new} corrected objects again by September 2027. The predictions, the rules and what would
+**The catalogue follows TESS.** Every week it looks for new light curves, refits those objects and proposes the changes, which a person
+reviews before they are published. [How it works](docs/updates.md).
+
+**A blind test is under way.** TESS should observe 267 of the 827 objects corrected in version 1.1.1 again by September 2027. The predictions, the rules and what would
 count as failure were [published before the data](blindtest/PROTOCOL.md).
 
 - A recovered signal is not a confirmed planet. In {warn} objects, {warn_new} of them with a new ephemeris, the TESS team's own comment
@@ -137,6 +140,7 @@ lost-transits catalog
 lost-transits figures
 lost-transits report
 lost-transits blind-test              # compares the predictions with the sectors published since
+lost-transits update                  # refits the objects with new TESS sectors and rebuilds all of the above
 lost-transits viewer-data             # light curves of the web viewer; needs the downloaded data
 ```
 
@@ -156,7 +160,7 @@ results/             ranking, fits, validation, injections
 blindtest/           rules and frozen predictions of the test with new sectors
 report/  figures/    the article and its plots
 viewer/              the web page and its data (plain HTML and JavaScript, no build step)
-docs/                literature notes, column guide, planner method, instructions given to the reviewers
+docs/                literature notes, column guide, planner method, updates, instructions given to the reviewers
 PROGRESS.md          log of decisions
 ```
 

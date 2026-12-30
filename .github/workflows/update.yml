@@ -1,0 +1,69 @@
+name: update
+# Every week: refit the objects with new TESS sectors and propose the result in the branch
+# catalogue-update, with an issue that says what changed. A person decides whether to merge it.
+on:
+  schedule:
+    - cron: "20 6 * * 2"
+  workflow_dispatch:
+    inputs:
+      rehearse:
+        description: Forget the last sector of two objects, to see that the whole process works
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: update
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      OMP_NUM_THREADS: "1"
+      GH_TOKEN: ${{ github.token }}
+      BRANCH: ${{ inputs.rehearse && 'catalogue-rehearsal' || 'catalogue-update' }}
+      TITLE: "${{ inputs.rehearse && 'Rehearsal: ignore this issue' || 'New TESS sectors: the catalogue can be updated' }}"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: lost-transits fetch --snapshot
+      - if: inputs.rehearse
+        run: |
+          python - <<'END'
+          import json, pathlib
+          for toi in ("2601.01", "6273.01"):
+              f = pathlib.Path(f"results/fits/{toi}.json")
+              o = json.loads(f.read_text())
+              o["sectors"].pop(max(o["sectors"], key=int))
+              f.write_text(json.dumps(o, indent=1))
+          END
+      - run: lost-transits update --workers 4 --max-stars 120
+      - id: changes
+        run: |
+          if [ -n "$(git status --porcelain updates)" ]; then echo "found=yes" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.changes.outputs.found
+        run: |
+          lost-transits figures
+          # only the plots that show the state of the catalogue
+          git checkout -- $(git diff --name-only -- figures | grep -v -e outcome -e before_after) 2>/dev/null || true
+          python -m pytest -q
+      - if: steps.changes.outputs.found
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add -A
+          git commit -m "Update the catalogue with new TESS sectors"
+          git push --force origin "$BRANCH"
+          { cat updates/latest.md; echo
+            echo "[See the changes](https://github.com/$GITHUB_REPOSITORY/compare/main...$BRANCH). Nothing changes until the branch is merged."
+          } > "$RUNNER_TEMP/body.md"
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number -q '.[0].number')
+          if [ -n "$open" ]; then gh issue edit "$open" --body-file "$RUNNER_TEMP/body.md"
+          else gh issue create --title "$TITLE" --body-file "$RUNNER_TEMP/body.md"; fi
