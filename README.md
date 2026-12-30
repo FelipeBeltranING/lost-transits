@@ -96,7 +96,11 @@ print(f"{time:.4f} +/- {error * 1440:.1f} min")
 | Injected transits, rules frozen beforehand | 1 of 155 accepted ephemerides wrong by more than 5 quoted errors |
 | Searches where there is no planet | 1 of 1,145 accepted |
 | Ten confirmed planets | 9 recovered, 1 flagged as ambiguous. Three of the 9 differ from their reference by about 2.5 sigma or more |
+| Refitted without the data after September 2025, then checked against them | 235 of 240 transits where our method put them; the TOI table got 97 |
 | Independent review | Two rounds by separate AI agents with their own code; [their findings](report/report.md#9-independent-review) were corrected |
+
+**A blind test is under way.** TESS should observe 267 of the 827 corrected objects again by September 2027. The predictions, the rules and what would
+count as failure were [published before the data](blindtest/PROTOCOL.md).
 
 - A recovered signal is not a confirmed planet. In 67 objects, 31 of them with a new ephemeris, the TESS team's own comment
   on ExoFOP mentions a possible binary star, irregular transits or a doubtful period. See `exofop_caution` and `exofop_comment`.
@@ -130,6 +134,7 @@ lost-transits null-test 1 300
 lost-transits catalog
 lost-transits figures
 lost-transits report
+lost-transits blind-test              # compares the predictions with the sectors published since
 lost-transits viewer-data             # light curves of the web viewer; needs the downloaded data
 ```
 
@@ -146,6 +151,7 @@ src/lost_transits/   package (timesys.py is the only place that converts between
 tests/               unit tests and end-to-end fits on synthetic light curves
 data/                dated input tables and their hashes
 results/             ranking, fits, validation, injections
+blindtest/           rules and frozen predictions of the test with new sectors
 report/  figures/    the article and its plots
 viewer/              the web page and its data (plain HTML and JavaScript, no build step)
 docs/                literature notes, column guide, instructions given to the reviewers

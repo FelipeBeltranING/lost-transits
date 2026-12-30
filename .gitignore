@@ -8,7 +8,9 @@ dist/
 # Raw and extracted data are re-downloadable; manifests with dates and hashes are tracked.
 data/raw/
 data/lc/
+data/lc_blind/
 data/mast_cache/
 results/chains/
 *.log
 results/**/chains/
+results/rehearsal/

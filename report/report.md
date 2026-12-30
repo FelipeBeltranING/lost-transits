@@ -171,7 +171,15 @@ them are probably noise and not real timing variations. The flag means "check", 
 
 ![Detection](../figures/detection.png)
 
-### 5.3 Results
+### 5.3 Prediction of held-out sectors
+
+The 383 objects with data on both sides of September 2025 were refitted with the earlier sectors alone (up to 96), and the 267 that
+passed the rules of the catalogue were compared with sectors 97 to 109. In each star the strongest dip of the new sector was searched at every
+phase, without using the prediction. It lay within half a duration of our prediction in 235 of 240 stars (97.9%, 95% interval
+95.2% to 99.3%), of the TOI table in 97, and of a random phase in 0. The rules were developed with these sectors in view, so this is a rehearsal and not a blind
+test. The blind test uses sectors 110 to 121; its rules and predictions are in [`blindtest/PROTOCOL.md`](../blindtest/PROTOCOL.md).
+
+### 5.4 Results
 
 | Outcome | Objects | Meaning |
 |---|---|---|

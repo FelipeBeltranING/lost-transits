@@ -82,14 +82,21 @@ def reassess(o):
     return {**o, "status": judge(o["search"], q)}
 
 
-def process(r, table, seed=None, sampler=True, max_steps=12000):
-    """r: row with catalogue columns; seed: optional replacement starting ephemeris."""
+def process(r, table, seed=None, sampler=True, max_steps=12000, last_sector=None):
+    """r: row with catalogue columns; seed: optional replacement starting ephemeris.
+
+    last_sector: ignore every later sector (used to rehearse the blind test).
+    """
     seed = seed or row_seed(r)
     dur, depth = float(r.pl_trandurh / 24), float(r.pl_trandep * 1e-6)
     out = {"toi": str(r.toi), "tid": int(r.tid), "seed": seed}
     data, log = lightcurves.get(int(r.tid))
     out["sectors"] = {s: [v["author"], v["exptime"]] for s, v in log["sectors"].items()}
     out["failed_sectors"] = log["failed"]
+    if last_sector is not None:
+        keep = data["sector"] <= last_sector
+        data = {k: v[keep] for k, v in data.items()}
+        out["sectors"] = {s: v for s, v in out["sectors"].items() if int(s) <= last_sector}
     if len(data["time"]) == 0:
         return {**out, "status": "no_data"}
     others = companions(r, table)
@@ -114,12 +121,12 @@ def process(r, table, seed=None, sampler=True, max_steps=12000):
     return out
 
 
-def safe_process(r, table, out_dir, seed=None, max_steps=12000):
+def safe_process(r, table, out_dir, seed=None, max_steps=12000, last_sector=None):
     """Run process, write <toi>.json (and thinned chains) and never raise."""
     out_dir = Path(out_dir)
     (out_dir / "chains").mkdir(parents=True, exist_ok=True)
     try:
-        o = process(r, table, seed, max_steps=max_steps)
+        o = process(r, table, seed, max_steps=max_steps, last_sector=last_sector)
     except Exception as err:
         o = {"toi": str(r.toi), "tid": int(r.tid), "status": "error",
              "message": f"{type(err).__name__}: {err}"[:500]}

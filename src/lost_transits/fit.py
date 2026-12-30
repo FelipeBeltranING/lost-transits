@@ -63,6 +63,8 @@ class TransitFit:
         x = t - seed["t0"] - epoch * self.period0
         self.half = min(1.5 * dur, 0.45 * self.period0)
         ok = (np.abs(x) < self.half) & ~mask_other_planets(t, others) & np.isin(s, list(white))
+        if not ok.any():
+            raise ValueError("no usable transit window in the data")
         x, f, s, exp, epoch = (z[ok] for z in (x, f, s, exp, epoch))
         order = np.lexsort((x, epoch, s))
         x, f, s, exp, epoch = (z[order] for z in (x, f, s, exp, epoch))

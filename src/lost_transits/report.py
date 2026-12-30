@@ -200,6 +200,12 @@ def values():
     n = json.loads((R / "null_search.json").read_text())
     v |= {"inj_ok": len(j), "inj_bad": int((j[["z_t0", "z_2030"]].abs() > 5).any(axis=1).sum()),
           "null_n": f"{n['trials']:,}", "null_bad": n["accepted"]}
+    h = json.loads(Path("blindtest/rehearsal.json").read_text())
+    lo, hi = h["hits_new"]["interval95"]
+    v |= {"reh_fit": h["objects_refitted"], "reh_acc": h["accepted"], "reh_n": h["objects"],
+          "reh_new": h["hits_new"]["k"], "reh_toi": h["hits_toi"]["k"],
+          "reh_ctl": h["hits_control"]["k"], "reh_pct": f"{100 * h['hits_new']['fraction']:.1f}",
+          "reh_lo": f"{100 * lo:.1f}", "reh_hi": f"{100 * hi:.1f}"}
     f = Path("docs/refutation.md")
     v["refute_text"] = f.read_text(encoding="utf-8") if f.exists() else ""
     return v

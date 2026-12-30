@@ -102,6 +102,14 @@ def cmd_view(a):
     serve(a.port, not a.no_browser)
 
 
+def cmd_blind_test(a):
+    from . import blindtest
+    if a.freeze:
+        return print(len(blindtest.freeze()), "predictions written")
+    _, s = blindtest.rehearse(workers=a.workers) if a.rehearse else blindtest.test(a.workers)
+    print(json.dumps(s, indent=2))
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="lost-transits", description=__doc__)
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -146,7 +154,11 @@ def build_parser():
     y.add_argument("--port", type=int, default=8000)
     y.add_argument("--no-browser", action="store_true")
     y.set_defaults(func=cmd_view)
-    for q in (d, f, n, c, v, w, x):
+    b = sub.add_parser("blind-test", help="compare the published ephemerides with new sectors")
+    b.add_argument("--freeze", action="store_true", help="write the table of predictions")
+    b.add_argument("--rehearse", action="store_true", help="run the test on held-out old sectors")
+    b.set_defaults(func=cmd_blind_test)
+    for q in (d, f, n, c, v, w, x, b):
         q.add_argument("--workers", type=int, default=8)
     return p
 

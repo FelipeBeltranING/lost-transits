@@ -9,7 +9,7 @@ Corrected ephemerides are given only when `status` is `recovered`.
 | `top100_frequency` | Fraction of 5,000 random weightings in which the object stays in the top 100 |
 | `toi`, `tid`, `ctoi_alias`, `tfopwg_disp` | TOI number, TIC number, alias and disposition (PC, APC, CP, KP) |
 | `action`, `observe_order` | What to do, and the order among the objects that need observations |
-| `status` | Outcome of the refit; see Section 5.3 of the report |
+| `status` | Outcome of the refit; see Section 5.4 of the report |
 | `flags` | Reasons for caution: `missing_transits`, `odd_even_depths`, `signal_at_half_phase` (half the period, or a secondary eclipse), `nonlinear_times`, `large_period_shift`, `duration_mismatch`, `noise_as_strong`, `ttv` (archive flag), `published_conflict`, `published_period_differs` |
 | `loss_ratio` | sigma_T / (duration/2) on 2030-01-01 from the TOI table; lost above 1 |
 | `loss_ratio_new`, `loss_ratio_safe` | The same after the refit; and with errors 1.4 times larger and the shorter of the catalogue and fitted durations |

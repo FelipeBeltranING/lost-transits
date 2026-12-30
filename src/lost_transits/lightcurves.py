@@ -91,10 +91,11 @@ def read_fits(path, author):
     return t, f / med, e / med, float(np.median(np.diff(t)) * 86400)
 
 
-def get(tic, lc_dir="data/lc"):
+def get(tic, lc_dir="data/lc", products=None):
     """Load the compact light curve of a target, downloading it when needed.
 
     Returns (arrays, log). FITS files are deleted once read, to bound disk usage.
+    products: use only these, one per sector as returned by `choose`.
     """
     lc_dir = Path(lc_dir)
     lc_dir.mkdir(parents=True, exist_ok=True)
@@ -102,7 +103,7 @@ def get(tic, lc_dir="data/lc"):
     if npz.exists() and meta.exists():
         with np.load(npz) as z:
             return {k: z[k] for k in z.files}, json.loads(meta.read_text())
-    chosen = choose(list_products(tic))
+    chosen = choose(list_products(tic)) if products is None else products
     log = {"tic": int(tic), "downloaded_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
            "sectors": {}, "failed": {}}
     parts = []

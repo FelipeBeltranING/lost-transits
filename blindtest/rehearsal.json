@@ -1,0 +1,57 @@
+{
+  "last_sector_used": 96,
+  "objects_refitted": 383,
+  "accepted": 267,
+  "sectors_measured": 534,
+  "outcomes": {
+    "hit": 457,
+    "too_weak": 60,
+    "miss": 9,
+    "not_covered": 8
+  },
+  "objects": 240,
+  "hits_new": {
+    "k": 235,
+    "fraction": 0.9791666666666666,
+    "interval95": [
+      0.9520543008005549,
+      0.9932016893792133
+    ]
+  },
+  "hits_toi": {
+    "k": 97,
+    "fraction": 0.4041666666666667,
+    "interval95": [
+      0.341528128019546,
+      0.4692029270044838
+    ]
+  },
+  "hits_control": {
+    "k": 0,
+    "fraction": 0.0,
+    "interval95": [
+      0.0,
+      0.015252810401278712
+    ]
+  },
+  "disagree": {
+    "objects": 115,
+    "new_right": 113,
+    "toi_right": 0
+  },
+  "timing": {
+    "objects": 234,
+    "rms_z": 1.9543578608006873,
+    "robust_z": 1.258226407559548,
+    "mean_z": 0.03805201000659295,
+    "beyond_3_safe_sigma": 2,
+    "median_abs_oc_min": 2.1391390048165233
+  },
+  "misses": [
+    "4692.01",
+    "2470.02",
+    "1097.02",
+    "7912.01",
+    "6685.01"
+  ]
+}

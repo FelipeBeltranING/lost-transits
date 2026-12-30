@@ -15,7 +15,7 @@ errors, which were then corrected for the whole catalogue:
 | Unconverged fits were listed as needing telescope time | They go to review, after a rerun with longer chains |
 | Repairs already available in the literature were counted as ours | Reported separately |
 
-Its last point, that catalogue period errors look underestimated, is discussed in Section 5.3.
+Its last point, that catalogue period errors look underestimated, is discussed in Section 5.4.
 
 **Ranks 101 to 1242.** A second agent, also with its own code, checked a random sample of 60 accepted ephemerides and found no
 failure (rate below 6% at 95% confidence). It ran cheaper checks on all 847 then marked `use_new_ephemeris`: holding
