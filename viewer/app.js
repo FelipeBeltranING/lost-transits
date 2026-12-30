@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const ORDER = ["use_new_ephemeris", "use_published_ephemeris", "observe", "review_first"];
 const TARGET = 2462502.5;               // 2030-01-01 in BJD
+const RULES = "https://github.com/FelipeBeltranING/lost-transits/blob/main/blindtest/PROTOCOL.md";
 const DEFAULT = "2601.01";              // a clear example
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
@@ -38,6 +39,8 @@ function drawChrome() {
   $("colname").textContent = T.object; $("colerr").textContent = T.e2030;
   const n = Object.fromEntries(ORDER.map(a => [a, objects.filter(o => o.action === a).length]));
   $("finding").textContent = T.finding(num(objects.length), num(n[ORDER[0]] + n[ORDER[1]]));
+  $("only").hidden = action !== "observe";
+  $("groundtext").textContent = T.ground(num(objects.filter(o => o.action === "observe" && !o.next).length));
   $("share").setAttribute("aria-label", T.filter);
   $("share").innerHTML = `<div class="bar" aria-hidden="true">${ORDER.map(a =>
     `<i class="c-${a} ${action && action !== a ? "off" : ""}" style="flex:${n[a]} 1 0"></i>`).join("")}</div>` +
@@ -47,7 +50,7 @@ const KEY = { rank: o => o.rank, err: o => -err2030(table(o)), radius: o => o.ra
 function drawList() {
   const q = $("q").value.trim().toLowerCase().replace(/^(toi|tic)[-\s]*/, "");
   const key = KEY[$("sort").value];
-  const rows = objects.filter(o => (!action || o.action === action) && (!q || o.toi.startsWith(q) || String(o.tic).startsWith(q)))
+  const rows = objects.filter(o => (!action || o.action === action) && !(action === "observe" && $("ground").checked && o.next) && (!q || o.toi.startsWith(q) || String(o.tic).startsWith(q)))
     .sort((a, b) => key(a) - key(b));
   $("count").textContent = rows.length === 1 ? T.one : T.results(num(rows.length));
   $("none").hidden = rows.length > 0; $("list").hidden = $("cols").hidden = !rows.length;
@@ -130,11 +133,14 @@ function growthChart(o, W) {
 }
 
 // ---------------------------------------------------------------- detail
+const month = m => new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "-15"));
 function reasons(o) {
   const out = [];
   if (o.action === "observe" && o.new) out.push((err2030(o.new) > o.dur / 2 ? T.observeFit : T.observeEdge)(span(err2030(o.new))));
   if (T.status[o.status] && o.action !== "use_published_ephemeris") out.push(T.status[o.status]);
   for (const f of (o.flags || "").split(";")) if (T.flags[f]) out.push(T.flags[f]);
+  if (o.action === "observe") out.push(o.next ? T.tessBack(month(o.nextm), o.next) : T.tessNever);
+  if (o.action === "use_new_ephemeris" && o.next <= 121) out.push(`${T.blind(month(o.nextm), o.next)} <a href="${RULES}">${T.rules}</a>.`);
   return out.join(" ");
 }
 function exofop(o) {                     // what the TESS team wrote, always in its own words
@@ -243,7 +249,7 @@ function route() {
 $("share").onclick = ev => { const b = ev.target.closest("button"); if (!b) return;
   action = action === b.dataset.a ? null : b.dataset.a; drawChrome(); drawList();
   $("share").querySelector(`[data-a="${b.dataset.a}"]`).focus(); $("list").scrollTop = 0; };
-$("q").oninput = $("sort").onchange = () => { drawList(); $("list").scrollTop = 0; };
+$("q").oninput = $("sort").onchange = $("ground").onchange = () => { drawList(); $("list").scrollTop = 0; };
 $("lang").onclick = () => { lang = lang === "es" ? "en" : "es"; store.set("lang", lang); T = TEXT[lang]; drawChrome(); drawList(); if (current) show(current); };
 addEventListener("hashchange", route);
 let timer; addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => redraw && $("c-rows") && redraw(), 120); });

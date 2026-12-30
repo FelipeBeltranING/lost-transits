@@ -244,28 +244,33 @@ asking for telescope time. TOI-2601.01, the example at the top of the README, is
 
 Highest priorities whose ephemeris neither TESS nor the literature repairs:
 
-| Rank | TOI | Type | R (Earth) | Tmag | Ratio, TOI table | Ratio, refit | Refit outcome |
-|---|---|---|---|---|---|---|---|
-| 4 | 2495.01 | PC | 1.9 | 12.2 | 36.2 | - | ambiguous period |
-| 17 | 5629.01 | PC | 3.9 | 10.5 | 55.0 | 26.1 | recovered |
-| 27 | 5955.01 | PC | 1.7 | 10.3 | 17.4 | - | ambiguous period |
-| 29 | 1802.01 | PC | 2.5 | 11.1 | 17.1 | 44.9 | recovered |
-| 37 | 5783.01 | PC | 2.8 | 9.1 | 13.7 | - | ambiguous period |
-| 40 | 3665.01 | PC | 3.7 | 12.5 | 59.2 | - | ambiguous period |
-| 41 | 5856.01 | PC | 4.4 | 11.0 | 29.7 | - | ambiguous period |
-| 50 | 3694.01 | PC | 5.0 | 12.7 | 53.4 | - | ambiguous period |
-| 52 | 2268.01 | PC | 3.1 | 10.1 | 17.9 | 0.8 | recovered |
-| 61 | 6249.02 | PC | 2.6 | 9.0 | 9.7 | - | ambiguous period |
-| 66 | 1551.01 | PC | 6.4 | 10.0 | 25.8 | - | ambiguous period |
-| 67 | 7340.02 | PC | 3.0 | 10.6 | 13.3 | 8.2 | recovered |
-| 69 | 6873.01 | PC | 3.6 | 8.7 | 10.5 | - | ambiguous period |
-| 83 | 7483.01 | PC | 1.3 | 12.3 | 9.7 | 21.4 | recovered |
-| 88 | 7481.01 | PC | 2.6 | 11.1 | 9.4 | 11.3 | recovered |
-| 100 | 3880.01 | PC | 8.1 | 13.1 | 30.9 | 23.6 | recovered |
-| 105 | 5448.01 | PC | 6.8 | 12.2 | 20.0 | 7.8 | recovered |
-| 112 | 5398.02 | CP | 3.3 | 9.6 | 9.1 | 6.5 | recovered |
-| 116 | 5548.01 | PC | 2.7 | 9.9 | 8.9 | - | ambiguous period |
-| 121 | 2256.01 | PC | 2.3 | 10.4 | 7.8 | - | ambiguous period |
+| Rank | TOI | Type | R (Earth) | Tmag | Ratio, TOI table | Ratio, refit | Refit outcome | TESS returns |
+|---|---|---|---|---|---|---|---|---|
+| 4 | 2495.01 | PC | 1.9 | 12.2 | 36.2 | - | ambiguous period | 2026-12 |
+| 17 | 5629.01 | PC | 3.9 | 10.5 | 55.0 | 26.1 | recovered | not planned |
+| 27 | 5955.01 | PC | 1.7 | 10.3 | 17.4 | - | ambiguous period | not planned |
+| 29 | 1802.01 | PC | 2.5 | 11.1 | 17.1 | 44.9 | recovered | not planned |
+| 37 | 5783.01 | PC | 2.8 | 9.1 | 13.7 | - | ambiguous period | 2028-07 |
+| 40 | 3665.01 | PC | 3.7 | 12.5 | 59.2 | - | ambiguous period | not planned |
+| 41 | 5856.01 | PC | 4.4 | 11.0 | 29.7 | - | ambiguous period | 2028-07 |
+| 50 | 3694.01 | PC | 5.0 | 12.7 | 53.4 | - | ambiguous period | 2027-10 |
+| 52 | 2268.01 | PC | 3.1 | 10.1 | 17.9 | 0.8 | recovered | 2027-10 |
+| 61 | 6249.02 | PC | 2.6 | 9.0 | 9.7 | - | ambiguous period | not planned |
+| 66 | 1551.01 | PC | 6.4 | 10.0 | 25.8 | - | ambiguous period | not planned |
+| 67 | 7340.02 | PC | 3.0 | 10.6 | 13.3 | 8.2 | recovered | not planned |
+| 69 | 6873.01 | PC | 3.6 | 8.7 | 10.5 | - | ambiguous period | not planned |
+| 83 | 7483.01 | PC | 1.3 | 12.3 | 9.7 | 21.4 | recovered | 2027-04 |
+| 88 | 7481.01 | PC | 2.6 | 11.1 | 9.4 | 11.3 | recovered | 2027-03 |
+| 100 | 3880.01 | PC | 8.1 | 13.1 | 30.9 | 23.6 | recovered | not planned |
+| 105 | 5448.01 | PC | 6.8 | 12.2 | 20.0 | 7.8 | recovered | not planned |
+| 112 | 5398.02 | CP | 3.3 | 9.6 | 9.1 | 6.5 | recovered | not planned |
+| 116 | 5548.01 | PC | 2.7 | 9.9 | 8.9 | - | ambiguous period | not planned |
+| 121 | 2256.01 | PC | 2.3 | 10.4 | 7.8 | - | ambiguous period | 2027-10 |
+
+"TESS returns" is the middle of the first planned sector after the data used here (`next_tess_month` in the catalogue). It comes from the
+pointings of Years 9 and 10 distributed with `tess-point`, sectors 110 to 134, which are provisional. Of the 152 objects to observe, 50 should be
+seen again by September 2027 and 14 more by September 2028. The other 88 are not in any planned sector: only
+another telescope can recover them in that time. A new sector does not guarantee a solution, because transits can fall in gaps or be too weak.
 
 Before spending telescope time, look at the objects where the TESS data show no clean linear signal. A clear
 example is TOI-1783.01: its catalogue depth predicts a signal-to-noise of 5 to 16 in each of 12
@@ -344,7 +349,7 @@ errors, which were then corrected for the whole catalogue:
 | Unconverged fits were listed as needing telescope time | They go to review, after a rerun with longer chains |
 | Repairs already available in the literature were counted as ours | Reported separately |
 
-Its last point, that catalogue period errors look underestimated, is discussed in Section 5.3.
+Its last point, that catalogue period errors look underestimated, is discussed in Section 5.4.
 
 **Ranks 101 to 1242.** A second agent, also with its own code, checked a random sample of 60 accepted ephemerides and found no
 failure (rate below 6% at 95% confidence). It ran cheaper checks on all 847 then marked `use_new_ephemeris`: holding

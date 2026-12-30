@@ -74,6 +74,8 @@ def reassess(o):
         return {**o, "status": judge(o["search"], q)}
     lin = fit.rephase_chi2(q["sector_oc"])
     new = fit.error_inflation(lin)
+    if np.isclose(new, q["error_inflation"], rtol=1e-9, atol=0):
+        return {**o, "status": judge(o["search"], q)}  # same rules: keep every digit as stored
     f = new / q["error_inflation"]
     q |= {"linearity": lin, "error_inflation": new}
     for c in ("period_err", "t0_err", "sigma_t2030", "loss_ratio_new"):

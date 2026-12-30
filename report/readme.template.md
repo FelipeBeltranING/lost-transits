@@ -33,6 +33,10 @@ First in line for new observations:
 
 {first_table}
 
+**{ground} of the {observe} most need another telescope**: TESS does not plan to look at them again before September 2028. It should
+return to {back9} by September 2027 and to {back10} more in the following year, which may be enough for some. In the
+[viewer](https://felipebeltraning.github.io/lost-transits/), choose "Observe again" and tick the box to see only the {ground}. The plan is provisional.
+
 The order weighs urgency, small radius, a bright star and transit depth. The weights are a choice: preferring large
 planets changes almost the whole top 100. [All {observe} are in the catalogue](catalog.csv).
 
@@ -125,6 +129,7 @@ lost-transits fit 1 1242 --retry not_converged --max-steps 40000
 lost-transits vet                     # absent transits, odd-even depths
 lost-transits calibrate 101 300 --start 20
 lost-transits null-test 1 300
+lost-transits schedule                # when TESS returns to each object; needs pip install -e ".[schedule]"
 lost-transits catalog
 lost-transits figures
 lost-transits report

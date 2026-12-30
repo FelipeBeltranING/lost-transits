@@ -93,6 +93,9 @@ def values():
     disp = {"PC": "PC, candidate", "APC": "APC, ambiguous candidate", "CP": "CP, confirmed",
             "KP": "KP, known before TESS"}
 
+    def back(r):
+        return "not planned" if pd.isna(r.next_tess_month) else r.next_tess_month
+
     def num(x, f="{:.1f}"):
         return "-" if pd.isna(x) else f.format(x)
 
@@ -139,6 +142,9 @@ def values():
         "resolved": int(act.get("use_new_ephemeris", 0) + act.get("use_published_ephemeris", 0)),
         "use_new": int(act.get("use_new_ephemeris", 0)),
         "use_published": int(act.get("use_published_ephemeris", 0)),
+        "ground": int((c.action.eq("observe") & c.next_tess_sector.isna()).sum()),
+        "back9": int((c.action.eq("observe") & (c.next_tess_sector <= 121)).sum()),
+        "back10": int((c.action.eq("observe") & (c.next_tess_sector > 121)).sum()),
         "observe": int(act.get("observe", 0)), "review": int(act.get("review_first", 0)),
         "med_before": f"{g.loss_ratio.median():.1f}",
         "med_after": f"{g.loss_ratio_new.median():.2f}",
@@ -147,13 +153,15 @@ def values():
         "status_table": table((x.replace("_", " "), n, STATUS.get(x, ""))
                               for x, n in c.status.value_counts().items()),
         "observe_table": "| Rank | TOI | Type | R (Earth) | Tmag | Ratio, TOI table | "
-        "Ratio, refit | Refit outcome |\n|---|---|---|---|---|---|---|---|\n" + table(
+        "Ratio, refit | Refit outcome | TESS returns |\n"
+        "|---|---|---|---|---|---|---|---|---|\n" + table(
             (r.rank, r.toi, r.tfopwg_disp, num(r.pl_rade), num(r.st_tmag), num(r.loss_ratio),
-             num(r.loss_ratio_new), r.status.replace("_", " ")) for r in
+             num(r.loss_ratio_new), r.status.replace("_", " "), back(r)) for r in
             obs.itertuples()),
-        "first_table": "| | TOI | Radius (Earth) | TESS magnitude | Error in 2030 / half duration |"
-        "\n|---|---|---|---|---|\n" + table(
-            (i, r.toi, num(r.pl_rade), num(r.st_tmag), num(r.loss_ratio, "{:.0f}"))
+        "first_table": "| | TOI | Radius (Earth) | TESS magnitude | Error in 2030 / half duration "
+        "| TESS returns |\n|---|---|---|---|---|---|\n" + table(
+            (i, r.toi, num(r.pl_rade), num(r.st_tmag), num(r.loss_ratio, "{:.0f}"),
+             back(r))
             for i, r in enumerate(obs.head(5).itertuples(), 1)),
         "review_table": "| Rank | TOI | Type | Sectors | Search S/N | Outcome | Flags |\n"
         "|---|---|---|---|---|---|---|\n" + table(

@@ -17,7 +17,8 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 - [x] Phase 12: ExoFOP comments and cautions, release v1.1.0
 - [x] Phase 13: archive on Zenodo with a DOI, release v1.1.1
 - [x] Phase 14: rules and predictions of the blind test published before the data, release v1.2.0
-- [ ] Phase 15: run the blind test (`blindtest/PROTOCOL.md`); verdict when sector 121 is public or on 2028-03-01
+- [x] Phase 15: when TESS returns to each object, in catalogue, report and viewer, release v1.3.0
+- [ ] Phase 16: run the blind test (`blindtest/PROTOCOL.md`); verdict when sector 121 is public or on 2028-03-01
 
 ## Decisions
 1. Validation runs before the top 100, so a faulty fit is fixed first.
@@ -68,6 +69,11 @@ will drift; `data/manifest.json` holds the date and hash of the snapshot used).
 22. The rehearsal exposed a crash in `TransitFit` when no cadence lies near the predicted transits. The same crash had silently
    skipped the final checks of six accepted objects in v1.0.0 to v1.1.1: TOI-5390.01, 5633.01, 5643.01, 5678.01, 7054.01 and 7470.01. The
    checks were repeated: all six pass, and no action or ephemeris changes. Five empty cells of `odd_even_z` are now filled.
+
+23. `next_tess_sector` uses the pointings of tess-point 0.9.5, which equal the tables of MIT (Year 9) and of NASA's Cycle 10 call.
+   It informs the choice of targets and changes no action. The frozen files of the blind test were not touched.
+24. Rebuilding the catalogue used to move the last digit of a few values. Stored results are now kept as they are when the rules do not
+   change them.
 
 ## Incidents
 - The laptop ran out of battery and hibernated from 03:19 to 10:38 on 2026-12-25. Jobs survived.

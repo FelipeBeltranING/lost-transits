@@ -31,13 +31,17 @@ table of 2026-12-25. We refitted the 1,242 that can be ranked, using every TESS 
 
 First in line for new observations:
 
-| | TOI | Radius (Earth) | TESS magnitude | Error in 2030 / half duration |
-|---|---|---|---|---|
-| 1 | 2495.01 | 1.9 | 12.2 | 36 |
-| 2 | 5629.01 | 3.9 | 10.5 | 55 |
-| 3 | 5955.01 | 1.7 | 10.3 | 17 |
-| 4 | 1802.01 | 2.5 | 11.1 | 17 |
-| 5 | 5783.01 | 2.8 | 9.1 | 14 |
+| | TOI | Radius (Earth) | TESS magnitude | Error in 2030 / half duration | TESS returns |
+|---|---|---|---|---|---|
+| 1 | 2495.01 | 1.9 | 12.2 | 36 | 2026-12 |
+| 2 | 5629.01 | 3.9 | 10.5 | 55 | not planned |
+| 3 | 5955.01 | 1.7 | 10.3 | 17 | not planned |
+| 4 | 1802.01 | 2.5 | 11.1 | 17 | not planned |
+| 5 | 5783.01 | 2.8 | 9.1 | 14 | 2028-07 |
+
+**88 of the 152 most need another telescope**: TESS does not plan to look at them again before September 2028. It should
+return to 50 by September 2027 and to 14 more in the following year, which may be enough for some. In the
+[viewer](https://felipebeltraning.github.io/lost-transits/), choose "Observe again" and tick the box to see only the 88. The plan is provisional.
 
 The order weighs urgency, small radius, a bright star and transit depth. The weights are a choice: preferring large
 planets changes almost the whole top 100. [All 152 are in the catalogue](catalog.csv).
@@ -131,6 +135,7 @@ lost-transits fit 1 1242 --retry not_converged --max-steps 40000
 lost-transits vet                     # absent transits, odd-even depths
 lost-transits calibrate 101 300 --start 20
 lost-transits null-test 1 300
+lost-transits schedule                # when TESS returns to each object; needs pip install -e ".[schedule]"
 lost-transits catalog
 lost-transits figures
 lost-transits report

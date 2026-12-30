@@ -26,6 +26,7 @@ Corrected ephemerides are given only when `status` is `recovered`.
 | `exofop_caution` | What that comment puts in doubt: `possible_binary` (EB, BEB, SB1, SB2), `false_positive`, `possible_ttv`, `period_unsure`. It does not change `action` |
 | `search_snr`, `delta_chi2_second_period` | Box search: signal-to-noise and margin over the next separate period |
 | `n_sectors_available`, `last_sector`, `n_sectors_failed` | Data used; failed sectors had no usable cadences |
+| `next_tess_sector`, `next_tess_month` | First planned sector after 109 that contains the star, and the month of its middle. Empty: none up to sector 134 (September 2028). Provisional |
 | `rp_rs`, `duration_h`, `fit_snr`, `n_transits` | Fit results. The radius ratio is unreliable for grazing solutions |
 | `steps`, `tau_max`, `rhat_max`, `acceptance`, `shape_converged` | Chain diagnostics. When `shape_converged` is false only the timing met the full criteria |
 | `error_inflation` | Factor already applied to the errors because sectors scatter around a line |

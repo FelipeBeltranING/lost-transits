@@ -209,6 +209,11 @@ Highest priorities whose ephemeris neither TESS nor the literature repairs:
 
 {observe_table}
 
+"TESS returns" is the middle of the first planned sector after the data used here (`next_tess_month` in the catalogue). It comes from the
+pointings of Years 9 and 10 distributed with `tess-point`, sectors 110 to 134, which are provisional. Of the {observe} objects to observe, {back9} should be
+seen again by September 2027 and {back10} more by September 2028. The other {ground} are not in any planned sector: only
+another telescope can recover them in that time. A new sector does not guarantee a solution, because transits can fall in gaps or be too weak.
+
 Before spending telescope time, look at the objects where the TESS data show no clean linear signal. A clear
 example is TOI-1783.01: its catalogue depth predicts a signal-to-noise of 5 to 16 in each of 12
 sectors where the phase is well known, and none shows more than 2.

@@ -16,6 +16,7 @@
     "use_published_ephemeris": 49
   },
   "newly_rescued": 655,
+  "observe_without_tess": 88,
   "flags": {
     "nonlinear_times": 38,
     "ttv": 16,

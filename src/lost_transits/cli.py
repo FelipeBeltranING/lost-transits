@@ -102,6 +102,11 @@ def cmd_view(a):
     serve(a.port, not a.no_browser)
 
 
+def cmd_schedule(a):
+    from .schedule import build
+    print(len(build()), "stars in future TESS sectors")
+
+
 def cmd_blind_test(a):
     from . import blindtest
     if a.freeze:
@@ -140,6 +145,8 @@ def build_parser():
     w = sub.add_parser("vet", help="look for missing transits and odd-even depth differences")
     w.add_argument("--redo", action="store_true")
     w.set_defaults(func=cmd_vet)
+    sub.add_parser("schedule", help="when TESS looks at each object again (needs tess-point)"
+                   ).set_defaults(func=cmd_schedule)
     sub.add_parser("catalog", help="write catalog.csv").set_defaults(func=cmd_catalog)
     sub.add_parser("figures", help="draw every figure").set_defaults(func=cmd_figures)
     sub.add_parser("report", help="fill the report with the current numbers"

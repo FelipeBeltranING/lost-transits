@@ -32,6 +32,10 @@ const TEXT = {
       odd_even_depths: "Los tránsitos pares e impares tienen distinta profundidad: puede ser una estrella binaria.",
       duration_mismatch: "La duración ajustada no se parece a la del catálogo.", published_period_differs: "El periodo publicado es otro.",
       large_period_shift: "El periodo cambió mucho más de lo que permitía su error.", noise_as_strong: "El ruido es casi tan fuerte como la señal." },
+    ground: n => `Solo los ${n} que TESS no tiene previsto volver a mirar`,
+    tessBack: (m, s) => `TESS lo mirará en ${m} (sector ${s}); quizá baste con esos datos.`,
+    tessNever: "TESS no tiene previsto mirarlo antes de septiembre de 2028, así que hace falta otro telescopio.",
+    blind: (m, s) => `Está en nuestra prueba a ciegas: los datos de TESS de ${m} (sector ${s}) servirán para comprobar si acertamos la hora. En el ensayo con datos ya públicos acertamos 235 de 240.`, rules: "Ver las reglas",
     noteFrom: "Nota del equipo de TESS en ExoFOP",
     cautions: {
       possible_binary: "Puede ser una estrella binaria y no un planeta. La hora del eclipse sigue siendo útil.",
@@ -84,6 +88,10 @@ const TEXT = {
       odd_even_depths: "Odd and even transits differ in depth: it may be a binary star.",
       duration_mismatch: "The fitted duration does not match the catalogue.", published_period_differs: "The published period is different.",
       large_period_shift: "The period moved far more than its error allowed.", noise_as_strong: "The noise is almost as strong as the signal." },
+    ground: n => `Only the ${n} that TESS does not plan to look at again`,
+    tessBack: (m, s) => `TESS looks at it in ${m} (sector ${s}); those data may be enough.`,
+    tessNever: "TESS does not plan to look at it before September 2028, so it needs another telescope.",
+    blind: (m, s) => `It is part of our blind test: the TESS data of ${m} (sector ${s}) will be used to check our time. In the rehearsal with public data 235 of 240 were right.`, rules: "Read the rules",
     noteFrom: "Note by the TESS team on ExoFOP",
     cautions: {
       possible_binary: "It may be a binary star and not a planet. The time of the eclipse is still useful.",
