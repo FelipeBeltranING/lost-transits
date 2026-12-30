@@ -20,7 +20,8 @@ from .process import companions
 OUT = Path("viewer")
 MAX_ROWS = 8  # sectors drawn per object; the first and the last are always among them
 COLUMNS = {  # catalogue column -> (short key, decimals)
-    "rank": ("rank", 0), "toi": ("toi", None), "tid": ("tic", 0), "tfopwg_disp": ("disp", None),
+    "rank": ("rank", 0), "toi": ("toi", None), "tid": ("tic", 0), "ra": ("ra", 4),
+    "dec": ("dec", 4), "tfopwg_disp": ("disp", None),
     "action": ("action", None), "observe_order": ("order", 0), "status": ("status", None),
     "flags": ("flags", None), "pl_rade": ("radius", 2), "st_tmag": ("tmag", 2),
     "pl_trandurh": ("dur", 3), "pl_trandep": ("depth", 0), "loss_ratio": ("ratio", 2),

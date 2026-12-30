@@ -1,25 +1,11 @@
 "use strict";
-const $ = id => document.getElementById(id);
 const ORDER = ["use_new_ephemeris", "use_published_ephemeris", "observe", "review_first"];
 const TARGET = 2462502.5;               // 2030-01-01 in BJD
 const RULES = "https://github.com/FelipeBeltranING/lost-transits/blob/main/blindtest/PROTOCOL.md";
 const DEFAULT = "2601.01";              // a clear example
-const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } },
-  set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
-
-let lang = store.get("lang") || (navigator.language.startsWith("es") ? "es" : "en");
-let redraw = null, T = TEXT[lang], objects = [], byToi = new Map(), action = null, view = "new", current = null;
-
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-const num = (v, d = 0) => v == null ? "–" : v.toLocaleString(lang, { minimumFractionDigits: d, maximumFractionDigits: d, useGrouping: "always" });
-function span(h) {                       // a length of time, in the unit that reads best
-  const a = Math.abs(h);
-  if (a < 1) { const m = a * 60; return `${num(m, m < 10 ? 1 : 0)} ${T.min}`; }
-  return a < 72 ? `${num(a, 1)} ${T.h}` : `${num(a / 24, 1)} ${T.d}`;
-}
+let redraw = null, objects = [], byToi = new Map(), action = null, view = "new", current = null;
 
 // ---------------------------------------------------------------- ephemerides
-const table = o => ({ kind: "old", p: o.p, ep: o.ep, t0: o.t0, et0: o.et0, cov: 0 });
 const sigma = (e, n) => Math.sqrt(Math.max(0, e.et0 ** 2 + (n * e.ep) ** 2 + 2 * n * e.cov)) * 24;
 const sigmaAt = (e, bjd) => sigma(e, Math.ceil((bjd - e.t0) / e.p));
 const err2030 = e => sigmaAt(e, TARGET);
@@ -27,9 +13,6 @@ const toDate = bjd => new Date((bjd - 2440587.5) * 864e5 - 69184);   // TDB runs
 
 // ---------------------------------------------------------------- list
 function drawChrome() {
-  document.documentElement.lang = lang;
-  $("lang").textContent = T.other;
-  $("lang").lang = lang === "es" ? "en" : "es";
   $("q").placeholder = T.search; $("q").setAttribute("aria-label", T.search);
   $("sortlabel").textContent = T.sortBy;
   const s = $("sort").value || "rank";
@@ -38,7 +21,7 @@ function drawChrome() {
   $("none").textContent = T.none;
   $("colname").textContent = T.object; $("colerr").textContent = T.e2030;
   const n = Object.fromEntries(ORDER.map(a => [a, objects.filter(o => o.action === a).length]));
-  $("finding").textContent = T.finding(num(objects.length), num(n[ORDER[0]] + n[ORDER[1]]));
+  topBar(T.finding(num(objects.length), num(n[ORDER[0]] + n[ORDER[1]])), T.plan.name, "plan.html");
   $("only").hidden = action !== "observe";
   $("groundtext").textContent = T.ground(num(objects.filter(o => o.action === "observe" && !o.next).length));
   $("share").setAttribute("aria-label", T.filter);
@@ -133,7 +116,6 @@ function growthChart(o, W) {
 }
 
 // ---------------------------------------------------------------- detail
-const month = m => new Intl.DateTimeFormat(lang, { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(m + "-15"));
 function reasons(o) {
   const out = [];
   if (o.action === "observe" && o.new) out.push((err2030(o.new) > o.dur / 2 ? T.observeFit : T.observeEdge)(span(err2030(o.new))));
@@ -193,7 +175,8 @@ async function show(toi, demo) {
     <div class="two">
       <section class="panel"><h2>${T.nextTitle}</h2><p class="sub">${T.nextWith[e ? e.kind : "old"]}</p>
         <table><tr><th>${T.date}</th><th>${T.err}</th></tr>${nextTransits(e || table(o))}</table>
-        <p class="note">${["observe", "review_first"].includes(o.action) || o.caution ? T.unsafe + " " : ""}${T.nextNote}</p></section>
+        <p class="note">${["observe", "review_first"].includes(o.action) || o.caution ? T.unsafe + " " : ""}${T.nextNote}</p>
+        <p class="note"><a href="plan.html#${toi}">${T.plan.when}</a></p></section>
       <section class="panel"><div class="head"><div><h2>${T.ephTitle}</h2></div>${e ? `<button class="btn" type="button" id="copy">${T.copy}</button>` : ""}</div>${ephemerides(o)}
         <p class="note">${e && e.ref ? esc(T.source(e.ref)) : e ? T.ps : ""}</p></section>
     </div></div>`;
@@ -250,7 +233,7 @@ $("share").onclick = ev => { const b = ev.target.closest("button"); if (!b) retu
   action = action === b.dataset.a ? null : b.dataset.a; drawChrome(); drawList();
   $("share").querySelector(`[data-a="${b.dataset.a}"]`).focus(); $("list").scrollTop = 0; };
 $("q").oninput = $("sort").onchange = $("ground").onchange = () => { drawList(); $("list").scrollTop = 0; };
-$("lang").onclick = () => { lang = lang === "es" ? "en" : "es"; store.set("lang", lang); T = TEXT[lang]; drawChrome(); drawList(); if (current) show(current); };
+$("lang").onclick = () => { switchLanguage(); drawChrome(); drawList(); if (current) show(current); };
 addEventListener("hashchange", route);
 let timer; addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => redraw && $("c-rows") && redraw(), 120); });
 matchMedia("(min-width: 721px)").onchange = () => objects.length && route();

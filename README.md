@@ -43,6 +43,9 @@ First in line for new observations:
 return to 50 by September 2027 and to 14 more in the following year, which may be enough for some. In the
 [viewer](https://felipebeltraning.github.io/lost-transits/), choose "Observe again" and tick the box to see only the 88. The plan is provisional.
 
+**[Open the planner](https://felipebeltraning.github.io/lost-transits/plan.html)** to see which of them you can look for tonight from your place and with
+your telescope, and with what chance. [How it is computed](docs/planner.md).
+
 The order weighs urgency, small radius, a bright star and transit depth. The weights are a choice: preferring large
 planets changes almost the whole top 100. [All 152 are in the catalogue](catalog.csv).
 
@@ -159,7 +162,7 @@ results/             ranking, fits, validation, injections
 blindtest/           rules and frozen predictions of the test with new sectors
 report/  figures/    the article and its plots
 viewer/              the web page and its data (plain HTML and JavaScript, no build step)
-docs/                literature notes, column guide, instructions given to the reviewers
+docs/                literature notes, column guide, planner method, instructions given to the reviewers
 PROGRESS.md          log of decisions
 ```
 
