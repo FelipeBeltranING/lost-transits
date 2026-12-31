@@ -34,5 +34,10 @@
     "period_unsure": 26,
     "false_positive": 2,
     "possible_ttv": 1
+  },
+  "gaia_companion": {
+    "other_orbit": 91,
+    "acceleration": 63,
+    "transit_period": 46
   }
 }

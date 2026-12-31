@@ -101,7 +101,7 @@ function objectView(o) {
     if (r) { seen = true; if (r.chance >= .01) rows.push(r); }
   }
   const best = rows.sort((a, b) => b.chance - a.chance).slice(0, 12).sort((a, b) => a.n.day - b.n.day);
-  const warn = [T.status[o.status], ...(o.caution || "").split(";").map(k => T.cautions[k])].filter(Boolean).join(" ");
+  const warn = [T.status[o.status], o.gaia === "transit_period" && T.gaia.transit_period(num(o.gaiam, 2)), ...(o.caution || "").split(";").map(k => T.cautions[k])].filter(Boolean).join(" ");
   return `<a class="up-link" href="#">← ${P.all}</a><h1>${esc(P.objectTitle(o.toi, place.name))}</h1>
     <p class="sub2">${P.best} ${o.action === "observe" && o.next ? P.late(month(o.nextm)) : ""} <a href="index.html#${o.toi}">${P.curves}</a>.</p>${warn ? `<div class="exofop warn"><p>${warn}</p></div>` : ""}
     ${best.length ? rowsHtml(best, P.night, r => `<div class="who"><a href="#" data-day="${r.n.day}">${longDay(r.n.day, { weekday: "short", day: "numeric", month: "short" })}</a><small>${P.moonShort(num(100 * r.n.moon.lit))}</small></div>`) : `<p class="none">${seen ? P.noNights : P.low}</p>`}`;

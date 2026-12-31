@@ -214,6 +214,28 @@ def values():
           "reh_new": h["hits_new"]["k"], "reh_toi": h["hits_toi"]["k"],
           "reh_ctl": h["hits_control"]["k"], "reh_pct": f"{100 * h['hits_new']['fraction']:.1f}",
           "reh_lo": f"{100 * lo:.1f}", "reh_hi": f"{100 * hi:.1f}"}
+    g = json.loads((R / "gaia_dr4.json").read_text())
+    x = c[c.gaia_companion == "transit_period"].sort_values("gaia_companion_msun")
+    pct = (100 * g["irregular_with_other_companion"] / g["irregular"],
+           100 * g["regular_with_other_companion"] / g["regular"])
+    v |= {"gaia_ident": f"{g['identified']:,}", "gaia_same": len(x),
+          "gaia_min": f"{g['smallest_mass_msun']:.2f}",
+          "gaia_low": f"{g['smallest_mass_2sigma_msun']:.2f}",
+          "gaia_chance": g["chance_matches_mean"], "gaia_max": g["chance_matches_max"],
+          "gaia_front": g["companion_in_front"], "gaia_behind": g["companion_behind"],
+          "gaia_rest": len(x) - g["companion_in_front"] - g["companion_behind"],
+          "gaia_known": g["confirmed_or_known"],
+          "gaia_new": int((x.action == "use_new_ephemeris").sum()),
+          "gaia_obs": int((x.action == "observe").sum()),
+          "gaia_unseen": int((~x.exofop_caution.fillna("").str.contains("possible_binary")).sum()),
+          "gaia_other": int(c.gaia_companion.isin(["other_orbit", "acceleration"]).sum()),
+          "gaia_irr": g["irregular"], "gaia_irr_yes": g["irregular_with_other_companion"],
+          "gaia_reg": f"{g['regular']:,}", "gaia_reg_yes": g["regular_with_other_companion"],
+          "gaia_irr_pct": round(pct[0]), "gaia_reg_pct": round(pct[1]),
+          "gaia_table": table((r.toi, num(r.new_period, "{:.3f}") if pd.notna(r.new_period)
+                               else num(r.pl_orbper, "{:.3f}"),
+                               num(r.gaia_companion_msun, "{:.2f}"), f"`{r.action}`")
+                              for r in x.itertuples())}
     f = Path("docs/refutation.md")
     v["refute_text"] = f.read_text(encoding="utf-8") if f.exists() else ""
     return v

@@ -1,3 +1,3 @@
 """Ephemeris decay and recovery for TESS Objects of Interest."""
 
-__version__ = "1.5.0"
+__version__ = "1.6.0"

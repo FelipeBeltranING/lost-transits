@@ -51,6 +51,11 @@ const TEXT = {
       objectTitle: (t, p) => `TOI-${t}, ${p}`, best: "Las mejores noches de los próximos 90 días.", all: "Todos los objetos", curves: "Ver sus curvas",
       low: "Desde este lugar la estrella no pasa de 30° de altura con el cielo oscuro en los próximos 90 días.", noNights: "En los próximos 90 días ninguna noche llega al 1 %.",
       late: s => `TESS lo mirará en ${s}.` },
+    gaia: {
+      transit_period: m => `Casi seguro no es un planeta: la estrella se mueve al ritmo de los tránsitos, y para eso hace falta un objeto de unas ${m} masas solares. Las horas siguen valiendo para el eclipse.`,
+      other_orbit: "Gaia ve que esta estrella tiene otra compañera, con un periodo distinto al de los tránsitos. Puede cambiar un poco sus horas.",
+      acceleration: "Gaia ve que algo tira de esta estrella, probablemente una compañera lejana. Puede cambiar un poco las horas de los tránsitos.",
+      more: "Cómo lo sabemos" },
     noteFrom: "Nota del equipo de TESS en ExoFOP",
     cautions: {
       possible_binary: "Puede ser una estrella binaria y no un planeta. La hora del eclipse sigue siendo útil.",
@@ -122,6 +127,11 @@ const TEXT = {
       objectTitle: (t, p) => `TOI-${t}, ${p}`, best: "The best nights of the next 90 days.", all: "All objects", curves: "See its light curves",
       low: "From this place the star does not climb above 30° in a dark sky in the next 90 days.", noNights: "No night reaches 1% in the next 90 days.",
       late: s => `TESS looks at it in ${s}.` },
+    gaia: {
+      transit_period: m => `Almost certainly not a planet: the star moves in step with the transits, which takes an object of about ${m} solar masses. The times are still right for the eclipse.`,
+      other_orbit: "Gaia sees another companion of this star, with a period different from that of the transits. It may change the transit times slightly.",
+      acceleration: "Gaia sees something pulling on this star, probably a distant companion. It may change the transit times slightly.",
+      more: "How we know" },
     noteFrom: "Note by the TESS team on ExoFOP",
     cautions: {
       possible_binary: "It may be a binary star and not a planet. The time of the eclipse is still useful.",

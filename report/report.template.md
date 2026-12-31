@@ -203,6 +203,36 @@ asking for telescope time. TOI-2601.01, the example at the top of the README, is
 
 ![Before and after](../figures/before_after.png)
 
+### 5.5 Companion stars in Gaia DR4
+
+Gaia DR4 was published in December 2026, after the refits. We looked for the {gaia_ident} stars that we could identify in its tables of
+non-single stars ([method](../docs/gaia.md)).
+
+**{gaia_same} objects are almost certainly not planets.** The velocity of their star repeats with the period of the transits, and the mass
+needed to move it that much is at least {gaia_min} solar masses in all of them ({gaia_low} at 2 sigma), well above that of a planet.
+Three checks support the match:
+
+- Drawing the transit periods at random among our objects gives {gaia_chance} matches on average and never more than {gaia_max}.
+- In {gaia_front} of them the transit falls when the orbit puts the companion in front of the star, and in {gaia_behind} when it is behind,
+  that is, when the star hides a companion that shines. The remaining {gaia_rest} are off by more than 4 of our estimated errors.
+  At random phases about 17 of the {gaia_same} would agree with one of the two, because some orbits are poorly measured.
+- None of the {gaia_known} confirmed or known planets of the catalogue is among them.
+
+For TOI-121.01 the ExoFOP comment gives a star of 0.121 solar masses; the Gaia orbit gives 0.12.
+
+Of the {gaia_same}, {gaia_new} have a new ephemeris, which is still right for the eclipse, and {gaia_obs} are in the list of objects to
+observe. {gaia_unseen} have no caution about a binary star in our reading of ExoFOP. The orbits are Gaia's; Badul (2026) fitted the dated
+velocities of Gaia DR4 to other TOIs and reports 26 more, two of them in our catalogue (TOI-3232.01 and TOI-4196.01).
+
+| TOI | Period (d) | Transiting object (solar masses) | Action |
+|---|---|---|---|
+{gaia_table}
+
+**Irregular transit times often come with a companion.** Another {gaia_other} objects belong to stars with a companion at a different period
+or with a bent path. Among the {gaia_irr} with irregular transit times there are {gaia_irr_yes} ({gaia_irr_pct}%), against {gaia_reg_yes} of
+{gaia_reg} ({gaia_reg_pct}%) of the other refitted ones. A companion moves the star towards us and away, and the light of the transit takes
+less or more time to arrive. We have not checked object by object that this is the cause.
+
 ## 6. What to observe first
 
 Highest priorities whose ephemeris neither TESS nor the literature repairs:
@@ -257,17 +287,20 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 - Fast-rotating active stars (TOI-942, TOI-4399) defeat the simple detrending; for these two we rely on published ephemerides,
   which our refit could not check.
 - Recovering a periodic signal does not confirm a planet. The odd-even and half-orbit tests catch some eclipsing
-  binaries, not all; centroids were not examined. The comments of the TESS team on ExoFOP (Section 5) name some that ours missed.
+  binaries, not all; centroids were not examined. The comments of the TESS team on ExoFOP (Section 5) and
+  Gaia DR4 (Section 5.5) name some that ours missed.
 - Rejections favour purity. Some rejected objects are probably real, for example TOI-3299.01.
 - The weights and thresholds are choices, stated above and easy to change.
 
 {refute_text}
 ## References
 
+- Badul, A. 2026, Zenodo, record 24969301 (description read)
 - Cooke, B. F., et al. 2020, arXiv:2011.05832 (abstract read)
 - Dragomir, D., et al. 2019, arXiv:1906.02197
 - Edwards, B., et al. 2020, arXiv:2005.01684
 - Foreman-Mackey, D., et al. 2013, arXiv:1202.3665 (emcee)
+- Gaia Collaboration, Gaia DR4, 2026 (archive tables). Credit: ESA/Gaia/DPAC
 - Guerrero, N. M., et al. 2021, arXiv:2103.12538 (TOI catalogue)
 - Ivshina, E. S., & Winn, J. N. 2022, arXiv:2202.03401
 - Kokori, A., et al. 2021, arXiv:2110.13863; 2022, arXiv:2209.09673; 2025, arXiv:2511.14407

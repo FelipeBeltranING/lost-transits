@@ -108,6 +108,8 @@ count as failure were [published before the data](blindtest/PROTOCOL.md).
 
 - A recovered signal is not a confirmed planet. In {warn} objects, {warn_new} of them with a new ephemeris, the TESS team's own comment
   on ExoFOP mentions a possible binary star, irregular transits or a doubtful period. See `exofop_caution` and `exofop_comment`.
+- **{gaia_same} objects are almost certainly not planets**: Gaia DR4 sees their star move with the period of the transits, pulled by another star or a
+  brown dwarf. {gaia_new} of them have a new ephemeris, still right for the eclipse. See `gaia_companion` and [how it was done](docs/gaia.md).
 - The ephemerides are linear. Planets with timing variations are flagged, not modelled.
 - The loss criterion and the idea of ranking stale TESS ephemerides are not new: see Zellem et al. (2020) and the
   [related work](report/report.md#7-related-work-and-what-is-not-new).
@@ -136,6 +138,7 @@ lost-transits vet                     # absent transits, odd-even depths
 lost-transits calibrate 101 300 --start 20
 lost-transits null-test 1 300
 lost-transits schedule                # when TESS returns to each object; needs pip install -e ".[schedule]"
+python scripts/gaia.py                # companion stars in Gaia DR4; the archive is often busy
 lost-transits catalog
 lost-transits figures
 lost-transits report
@@ -160,7 +163,7 @@ results/             ranking, fits, validation, injections
 blindtest/           rules and frozen predictions of the test with new sectors
 report/  figures/    the article and its plots
 viewer/              the web page and its data (plain HTML and JavaScript, no build step)
-docs/                literature notes, column guide, planner method, updates, instructions given to the reviewers
+docs/                literature notes, column guide, planner method, updates, Gaia companions, instructions given to the reviewers
 PROGRESS.md          log of decisions
 ```
 

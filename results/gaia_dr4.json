@@ -1,0 +1,18 @@
+{
+  "stars": 1229,
+  "identified": 1228,
+  "transit_period": 46,
+  "companion_in_front": 30,
+  "companion_behind": 12,
+  "chance_matches_mean": 0.32,
+  "chance_matches_max": 3,
+  "spectroscopic_orbits": 73,
+  "smallest_mass_msun": 0.062,
+  "smallest_mass_2sigma_msun": 0.048,
+  "confirmed_or_known": 270,
+  "confirmed_or_known_at_transit_period": 0,
+  "irregular": 38,
+  "irregular_with_other_companion": 16,
+  "regular": 1036,
+  "regular_with_other_companion": 102
+}

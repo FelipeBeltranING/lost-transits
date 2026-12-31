@@ -1,6 +1,7 @@
 "use strict";
 const ORDER = ["use_new_ephemeris", "use_published_ephemeris", "observe", "review_first"];
 const TARGET = 2462502.5;               // 2030-01-01 in BJD
+const GAIA = "https://github.com/FelipeBeltranING/lost-transits/blob/main/docs/gaia.md";
 const RULES = "https://github.com/FelipeBeltranING/lost-transits/blob/main/blindtest/PROTOCOL.md";
 const DEFAULT = "2601.01";              // a clear example
 let redraw = null, objects = [], byToi = new Map(), action = null, view = "new", current = null;
@@ -131,6 +132,11 @@ function exofop(o) {                     // what the TESS team wrote, always in 
   return `<div class="exofop${list.length ? " warn" : ""}">${list.length ? `<p><strong>${list.join(" ")}</strong></p>` : ""}
     <p><a href="https://exofop.ipac.caltech.edu/tess/target.php?id=${o.tic}">${T.noteFrom}</a>: <q lang="en">${esc(o.note)}</q></p></div>`;
 }
+function gaia(o) {                       // a companion star found by Gaia
+  if (!o.gaia) return "";
+  const text = o.gaia === "transit_period" ? `<strong>${T.gaia.transit_period(num(o.gaiam, 2))}</strong>` : T.gaia[o.gaia];
+  return `<div class="exofop${o.gaia === "transit_period" ? " warn" : ""}"><p>${text} <a href="${GAIA}">${T.gaia.more}</a>.</p></div>`;
+}
 function nextTransits(e) {
   const now = Date.now() / 864e5 + 2440587.5 + 69.184 / 86400, n0 = Math.ceil((now - e.t0) / e.p);
   const f = new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" });
@@ -169,13 +175,13 @@ async function show(toi, demo) {
   const fact = (k, v) => `<div><dt>${T.facts[k]}</dt><dd>${v}</dd></div>`;
   D.innerHTML = `<div class="inner">${back}
     <div><div class="titlerow"><h1>TOI-${toi}</h1><span>TIC ${o.tic}, ${T.disp[o.disp]}</span></div>
-      <p class="verdict">${T.verdict[o.action](a, b)}</p>${why ? `<p class="why">${why}</p>` : ""}${exofop(o)}</div>
+      <p class="verdict">${T.verdict[o.action](a, b)}</p>${why ? `<p class="why">${why}</p>` : ""}${gaia(o)}${exofop(o)}</div>
     <dl class="facts">${fact("rank", `${num(o.rank)} ${T.of(num(objects.length))}`)}${fact("radius", num(o.radius, 1))}${fact("tmag", num(o.tmag, 1))}${fact("p", `${num(o.p, 3)} ${T.days}`)}${fact("dur", span(o.dur))}${fact("sectors", num(o.sectors))}</dl>
     <div id="charts"><p class="sub">${T.loading}</p></div>
     <div class="two">
       <section class="panel"><h2>${T.nextTitle}</h2><p class="sub">${T.nextWith[e ? e.kind : "old"]}</p>
         <table><tr><th>${T.date}</th><th>${T.err}</th></tr>${nextTransits(e || table(o))}</table>
-        <p class="note">${["observe", "review_first"].includes(o.action) || o.caution ? T.unsafe + " " : ""}${T.nextNote}</p>
+        <p class="note">${["observe", "review_first"].includes(o.action) || o.caution || o.gaia === "transit_period" ? T.unsafe + " " : ""}${T.nextNote}</p>
         <p class="note"><a href="plan.html#${toi}">${T.plan.when}</a></p></section>
       <section class="panel"><div class="head"><div><h2>${T.ephTitle}</h2></div>${e ? `<button class="btn" type="button" id="copy">${T.copy}</button>` : ""}</div>${ephemerides(o)}
         <p class="note">${e && e.ref ? esc(T.source(e.ref)) : e ? T.ps : ""}</p></section>

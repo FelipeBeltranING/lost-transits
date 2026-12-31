@@ -5,7 +5,7 @@ type: software
 authors:
   - alias: FelipeBeltranING
     name: FelipeBeltranING
-version: 1.5.0
+version: 1.6.0
 date-released: 2026-12-30
 license: MIT
 doi: 10.5281/zenodo.25645509

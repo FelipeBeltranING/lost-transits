@@ -28,7 +28,8 @@ COLUMNS = {  # catalogue column -> (short key, decimals)
     "pl_orbper": ("p", 7), "sig_p": ("ep", 8), "pl_tranmid": ("t0", 6), "sig_t0": ("et0", 6),
     "n_sectors_available": ("sectors", 0), "n_transits": ("transits", 0),
     "exofop_comment": ("note", None), "exofop_caution": ("caution", None),
-    "next_tess_sector": ("next", 0), "next_tess_month": ("nextm", None)}
+    "next_tess_sector": ("next", 0), "next_tess_month": ("nextm", None),
+    "gaia_companion": ("gaia", None), "gaia_companion_msun": ("gaiam", 2)}
 FIT = ("new_period", "new_period_err", "new_t0_bjd", "new_t0_err", "cov_t0_period")
 LIT = ("lit_period", "lit_period_err", "lit_t0_bjd", "lit_t0_err")
 

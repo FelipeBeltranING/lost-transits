@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import fit, lightcurves, literature, notes, propagate, recover, schedule, vet
+from . import fit, gaia, lightcurves, literature, notes, propagate, recover, schedule, vet
 from .process import companions, judge, reassess, row_seed, safe_process
 
 FITS = "results/fits"
@@ -220,7 +220,7 @@ def catalog(out=FITS):
     c["observe_order"] = c["rank"].where(c.action == "observe").rank()
     c["exofop_comment"] = c.toi.map(notes.load())
     c["exofop_caution"] = c.exofop_comment.map(notes.cautions)
-    c = schedule.add(c)
+    c = schedule.add(gaia.add(c))
     front = ["rank", "toi", "tid", "tfopwg_disp", "action", "observe_order", "status", "score",
              "loss_ratio", "loss_ratio_new", "loss_ratio_safe", "flags", "newly_rescued",
              "pl_orbper", "sig_p", "pl_tranmid", "sig_t0",
@@ -233,7 +233,7 @@ def catalog(out=FITS):
     keep = {"ctoi_alias", "ra", "dec", "pl_trandurh", "pl_trandep", "pl_rade", "st_tmag",
             "sigma_t_days", "n_orbits", "half_duration_days", "rowupdate", "phase_unconstrained",
             "top100_frequency", "exofop_comment", "exofop_caution", "next_tess_sector",
-            "next_tess_month"}
+            "next_tess_month", *gaia.COLUMNS}
     rest = [x for x in rest if x in keep or x.startswith(("s_", "lit_")) or x in fits]
     c[front + rest].to_csv("catalog.csv", index=False)
     s = {"processed": int((c.status != "not_processed").sum()),
@@ -243,6 +243,7 @@ def catalog(out=FITS):
          "observe_without_tess": int((c.action.eq("observe") & c.next_tess_sector.isna()).sum()),
          "flags": c["flags"][c["flags"] != ""].str.split(";").explode().value_counts().to_dict(),
          "exofop_caution": c.exofop_caution[c.exofop_caution != ""].str.split(
-             ";").explode().value_counts().to_dict()}
+             ";").explode().value_counts().to_dict(),
+         "gaia_companion": c.gaia_companion.value_counts().to_dict()}
     Path("results/catalog_summary.json").write_text(json.dumps(s, indent=2) + "\n")
     return c, s

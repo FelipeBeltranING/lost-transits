@@ -240,6 +240,81 @@ asking for telescope time. TOI-2601.01, the example at the top of the README, is
 
 ![Before and after](../figures/before_after.png)
 
+### 5.5 Companion stars in Gaia DR4
+
+Gaia DR4 was published in December 2026, after the refits. We looked for the 1,228 stars that we could identify in its tables of
+non-single stars ([method](../docs/gaia.md)).
+
+**46 objects are almost certainly not planets.** The velocity of their star repeats with the period of the transits, and the mass
+needed to move it that much is at least 0.06 solar masses in all of them (0.05 at 2 sigma), well above that of a planet.
+Three checks support the match:
+
+- Drawing the transit periods at random among our objects gives 0.32 matches on average and never more than 3.
+- In 30 of them the transit falls when the orbit puts the companion in front of the star, and in 12 when it is behind,
+  that is, when the star hides a companion that shines. The remaining 4 are off by more than 4 of our estimated errors.
+  At random phases about 17 of the 46 would agree with one of the two, because some orbits are poorly measured.
+- None of the 270 confirmed or known planets of the catalogue is among them.
+
+For TOI-121.01 the ExoFOP comment gives a star of 0.121 solar masses; the Gaia orbit gives 0.12.
+
+Of the 46, 34 have a new ephemeris, which is still right for the eclipse, and 4 are in the list of objects to
+observe. 36 have no caution about a binary star in our reading of ExoFOP. The orbits are Gaia's; Badul (2026) fitted the dated
+velocities of Gaia DR4 to other TOIs and reports 26 more, two of them in our catalogue (TOI-3232.01 and TOI-4196.01).
+
+| TOI | Period (d) | Transiting object (solar masses) | Action |
+|---|---|---|---|
+| 6887.01 | 6.585 | 0.06 | `use_new_ephemeris` |
+| 6218.01 | 5.157 | 0.06 | `use_new_ephemeris` |
+| 6117.01 | 9.863 | 0.07 | `use_new_ephemeris` |
+| 5627.01 | 7.558 | 0.10 | `observe` |
+| 4193.01 | 6.509 | 0.10 | `use_new_ephemeris` |
+| 6106.01 | 6.424 | 0.11 | `use_new_ephemeris` |
+| 2203.01 | 3.056 | 0.11 | `use_new_ephemeris` |
+| 947.01 | 7.316 | 0.12 | `observe` |
+| 7934.01 | 2.707 | 0.12 | `use_new_ephemeris` |
+| 121.01 | 14.774 | 0.12 | `review_first` |
+| 5913.01 | 10.151 | 0.13 | `use_new_ephemeris` |
+| 352.01 | 11.623 | 0.15 | `review_first` |
+| 6568.01 | 17.437 | 0.15 | `use_new_ephemeris` |
+| 6790.01 | 6.104 | 0.15 | `use_new_ephemeris` |
+| 2602.01 | 7.235 | 0.16 | `use_new_ephemeris` |
+| 4176.01 | 3.210 | 0.18 | `use_new_ephemeris` |
+| 668.01 | 4.379 | 0.18 | `use_new_ephemeris` |
+| 3396.01 | 6.471 | 0.20 | `use_new_ephemeris` |
+| 5860.01 | 5.249 | 0.24 | `use_new_ephemeris` |
+| 6567.01 | 4.949 | 0.25 | `use_new_ephemeris` |
+| 1784.01 | 2.094 | 0.26 | `review_first` |
+| 3291.01 | 9.067 | 0.27 | `use_new_ephemeris` |
+| 5677.01 | 3.848 | 0.30 | `use_new_ephemeris` |
+| 5444.01 | 10.278 | 0.31 | `use_new_ephemeris` |
+| 948.01 | 12.711 | 0.33 | `use_new_ephemeris` |
+| 4978.01 | 4.721 | 0.33 | `use_new_ephemeris` |
+| 7167.01 | 13.725 | 0.34 | `observe` |
+| 3487.01 | 16.011 | 0.35 | `use_new_ephemeris` |
+| 5269.01 | 2.734 | 0.36 | `use_new_ephemeris` |
+| 6235.01 | 7.821 | 0.39 | `review_first` |
+| 6548.01 | 8.547 | 0.44 | `review_first` |
+| 1115.01 | 4.453 | 0.57 | `review_first` |
+| 3756.01 | 4.423 | 0.58 | `use_new_ephemeris` |
+| 4259.01 | 8.962 | 0.59 | `review_first` |
+| 4657.01 | 8.113 | 0.60 | `use_new_ephemeris` |
+| 1119.01 | 10.959 | 0.62 | `use_new_ephemeris` |
+| 5307.01 | 5.298 | 0.64 | `use_new_ephemeris` |
+| 5906.01 | 30.117 | 0.64 | `use_new_ephemeris` |
+| 6566.01 | 7.582 | 0.68 | `use_new_ephemeris` |
+| 2272.01 | 32.801 | 0.70 | `review_first` |
+| 2819.01 | 4.391 | 0.74 | `use_new_ephemeris` |
+| 5475.01 | 10.054 | 0.84 | `use_new_ephemeris` |
+| 2462.01 | 12.872 | 0.84 | `use_new_ephemeris` |
+| 1850.01 | 7.393 | 0.84 | `observe` |
+| 4404.01 | 39.624 | 1.00 | `use_new_ephemeris` |
+| 5948.01 | 7.905 | 1.09 | `use_new_ephemeris` |
+
+**Irregular transit times often come with a companion.** Another 154 objects belong to stars with a companion at a different period
+or with a bent path. Among the 38 with irregular transit times there are 16 (42%), against 102 of
+1,036 (10%) of the other refitted ones. A companion moves the star towards us and away, and the light of the transit takes
+less or more time to arrive. We have not checked object by object that this is the cause.
+
 ## 6. What to observe first
 
 Highest priorities whose ephemeris neither TESS nor the literature repairs:
@@ -328,7 +403,8 @@ recent study may exist. `docs/literature-notes.md` records how much of each pape
 - Fast-rotating active stars (TOI-942, TOI-4399) defeat the simple detrending; for these two we rely on published ephemerides,
   which our refit could not check.
 - Recovering a periodic signal does not confirm a planet. The odd-even and half-orbit tests catch some eclipsing
-  binaries, not all; centroids were not examined. The comments of the TESS team on ExoFOP (Section 5) name some that ours missed.
+  binaries, not all; centroids were not examined. The comments of the TESS team on ExoFOP (Section 5) and
+  Gaia DR4 (Section 5.5) name some that ours missed.
 - Rejections favour purity. Some rejected objects are probably real, for example TOI-3299.01.
 - The weights and thresholds are choices, stated above and easy to change.
 
@@ -373,10 +449,12 @@ full criteria, while shape parameters only need R-hat below 1.1. This affects gr
 
 ## References
 
+- Badul, A. 2026, Zenodo, record 24969301 (description read)
 - Cooke, B. F., et al. 2020, arXiv:2011.05832 (abstract read)
 - Dragomir, D., et al. 2019, arXiv:1906.02197
 - Edwards, B., et al. 2020, arXiv:2005.01684
 - Foreman-Mackey, D., et al. 2013, arXiv:1202.3665 (emcee)
+- Gaia Collaboration, Gaia DR4, 2026 (archive tables). Credit: ESA/Gaia/DPAC
 - Guerrero, N. M., et al. 2021, arXiv:2103.12538 (TOI catalogue)
 - Ivshina, E. S., & Winn, J. N. 2022, arXiv:2202.03401
 - Kokori, A., et al. 2021, arXiv:2110.13863; 2022, arXiv:2209.09673; 2025, arXiv:2511.14407
